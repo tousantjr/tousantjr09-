@@ -402,6 +402,11 @@ dependencies {
     // The shared playback engine. The TV HUD in app/player/** drives it; it renders nothing itself,
     // so the mobile shell drives the same engine. Always on the same version as core.
     implementation(libs.owntv.player.core)
+    // Raises the libmpv that player-core brings (2026.11.0) to the catalogue's version. A constraint,
+    // not a second dependency: it only moves the version player-core already pulls in.
+    constraints {
+        implementation(libs.owntv.libmpv) { because("libmpv 2026.12.0: FFmpeg n9.1, mpv 0.42") }
+    }
 
     // Core
     implementation(libs.androidx.core.ktx)

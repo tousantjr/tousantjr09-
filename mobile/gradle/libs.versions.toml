@@ -73,6 +73,10 @@ uiautomator = "2.4.0"
 # local work, owntv.corePath in ~/.gradle/gradle.properties substitutes core's source for these
 # artifacts and this number is then ignored.
 owntvCore = "1.0.71.1-mptv"
+# libmpv (the backup mpv/FFmpeg engine). Core 1.0.71.1-mptv brings 2026.11.0; this raises it to the
+# same build upstream core pinned in f2d114f8. Java API and JNI symbols are unchanged between the two.
+# Keep the TV and phone catalogues on the same value. Drop it once the core pin carries this version.
+libmpv = "2026.12.0"
 
 # libmpv is deliberately NOT declared here. `:player-core` exposes it as `api`, so it reaches this
 # app's compile classpath with core — which it must, because OwnTVPlayer implements
@@ -85,6 +89,7 @@ org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 # settings, strings — comes from here; this repo adds the phone/tablet shell only.
 owntv-core = { group = "tv.own.owntv", name = "core", version.ref = "owntvCore" }
 owntv-player-core = { group = "tv.own.owntv", name = "player-core", version.ref = "owntvCore" }
+owntv-libmpv = { group = "tv.own.owntv", name = "libmpv", version.ref = "libmpv" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 
 # Core

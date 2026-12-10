@@ -80,11 +80,16 @@ espressoCore = "3.7.0"
 # takes a core change. For local work, owntv.corePath in ~/.gradle/gradle.properties substitutes
 # core's source for these artifacts, and this number is then ignored.
 owntvCore = "1.0.71.1-mptv"
+# libmpv (the backup mpv/FFmpeg engine). Core 1.0.71.1-mptv brings 2026.11.0; this raises it to the
+# same build upstream core pinned in f2d114f8. Java API and JNI symbols are unchanged between the two.
+# Keep the TV and phone catalogues on the same value. Drop it once the core pin carries this version.
+libmpv = "2026.12.0"
 
 [libraries]
 # The shared engine, from its own repository
 owntv-core = { group = "tv.own.owntv", name = "core", version.ref = "owntvCore" }
 owntv-player-core = { group = "tv.own.owntv", name = "player-core", version.ref = "owntvCore" }
+owntv-libmpv = { group = "tv.own.owntv", name = "libmpv", version.ref = "libmpv" }
 
 # Core
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

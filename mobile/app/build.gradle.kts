@@ -365,6 +365,11 @@ dependencies {
     // `MPVLib.EventObserver`. It was declared explicitly while the pin was older than `1.0.6`, where
     // core still hid it behind `implementation`; the pin is far past that, and two hosts each naming
     // their own version is how a packaging conflict over a native library starts.
+    // Raises the libmpv that player-core brings (2026.11.0) to the catalogue's version. A constraint,
+    // not a second dependency: it only moves the version player-core already pulls in.
+    constraints {
+        implementation(libs.owntv.libmpv) { because("libmpv 2026.12.0: FFmpeg n9.1, mpv 0.42") }
+    }
 
     // Core
     implementation(libs.androidx.core.ktx)

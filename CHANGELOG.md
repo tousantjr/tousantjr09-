@@ -7,6 +7,11 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v1.0.33 — 2026-12-09
+
+### 🐛 Fixes
+- **Updated the backup mpv video engine to FFmpeg 9.1 and mpv 0.42**
+
 ## v1.0.32 — 2026-11-10
 
 ### 🐛 Fixes
