@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -170,7 +172,7 @@ private fun Tile(
     val focused = state.focused == index
     // Long OK is a key-down held past the system's long-press threshold; Compose reports the repeat
     // as another KeyDown, which is what separates "give it the sound" from "open the tile menu".
-    var okDownAt by remember { mutableStateOf(0L) }
+    var okDownAt by remember { mutableLongStateOf(0L) }
 
     Box(
         modifier
@@ -276,7 +278,7 @@ private fun Tile(
             )
             refusal != null -> {
                 // The honest reason, in the tile, with the rest of the grid still playing.
-                val text = refusal.displayText(LocalContext.current.resources)
+                val text = refusal.displayText(LocalResources.current)
                 Text(
                     text = text,
                     style = tv.own.owntv.ui.theme.stageText(25, 400),
@@ -321,7 +323,7 @@ private fun tileFailureText(failure: PlaybackFailure?): String = when {
     failure == PlaybackFailure.DecoderExhausted -> stringResource(R.string.multiview_decoder_exhausted)
     failure != null -> {
         LocalConfiguration.current // so a language change recomposes this, as stringResource would
-        val resources = LocalContext.current.resources
+        val resources = LocalResources.current
         failure.describe { id, args -> resources.getString(id, *args.toTypedArray()) }
     }
     else -> stringResource(R.string.player_error_channel)

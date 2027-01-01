@@ -55,7 +55,7 @@ fun AddSourcePage(onSetup: (SetupEntry) -> Unit, modifier: Modifier = Modifier, 
             }
         }
         item(key = "type") {
-            SourceCard(MobileIcons.Edit, stringResource(R.string.settings_add_type_here), stringResource(R.string.settings_line_add_type_here_mobile)) {
+            SourceCard(MobileIcons.Edit, stringResource(R.string.settings_add_type_here), stringResource(R.string.setup_add_playlist_description)) {
                 vm.consumeRemotePayload()
                 onSetup(SetupEntry.FORM)
             }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">Додайте плейлист із посилання, входу Xtream, порталу Stalker чи файлу, синхронізуйте його знову або видаліть.</string>
+    <string name="settings_line_add_type_here">Xtream, M3U або Stalker пультом</string>
+    <string name="settings_line_source_type">Xtream, M3U або портал Stalker</string>
+    <string name="setup_byo_source_description">MPTV — це плеєр. Додайте власне джерело Xtream, M3U або Stalker.</string>
+    <string name="setup_disclaimer">MPTV — це лише медіаплеєр. Він не містить каналів, плейлистів чи контенту. Ви несете відповідальність за додавання власних легально доступних джерел Xtream, M3U або Stalker.</string>
+</resources>

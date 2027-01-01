@@ -1,6 +1,6 @@
 package tv.own.owntv.mobile.di
 
-import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import tv.own.owntv.mobile.ui.screens.settings.DeleteSubtitlesViewModel
@@ -23,7 +23,7 @@ import tv.own.owntv.mobile.ui.screens.settings.customize.CustomizeViewModel
 val settingsModule = module {
     viewModel {
         SettingsViewModel(
-            context = androidContext(),
+            context = androidApplication(),
             settings = get(),
             sourceDao = get(),
             sourceRepository = get(),
@@ -96,11 +96,11 @@ val settingsModule = module {
     // which is always the TV app's — see MobileUpdateCheck).
     single { tv.own.owntv.mobile.update.MinVersionCheck(get()) }
     single { MobileUpdateCheck(httpClient = get()) }
-    single { tv.own.owntv.mobile.announce.AnnouncementCheck(get(), androidContext()) }
+    single { tv.own.owntv.mobile.announce.AnnouncementCheck(get(), androidApplication()) }
     // Diagnostics → Channel sweep: app-wide, so a sweep stopped by leaving the page keeps its place.
     single {
         tv.own.owntv.mobile.health.ChannelSweep(
-            context = androidContext(),
+            context = androidApplication(),
             settings = get(),
             sourceDao = get(),
             channelDao = get(),
@@ -112,7 +112,7 @@ val settingsModule = module {
     }
     viewModel {
         DiagnosticsViewModel(
-            context = androidContext(),
+            context = androidApplication(),
             settings = get(),
             sourceRepository = get(),
             sourceTester = get(),

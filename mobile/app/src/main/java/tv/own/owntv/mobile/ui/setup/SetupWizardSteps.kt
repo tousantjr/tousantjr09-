@@ -374,7 +374,7 @@ fun AddContentStep(
             vm.startRemote()
             remote = true
         }
-        WizardCard(MobileIcons.Edit, stringResource(R.string.settings_add_type_here), stringResource(R.string.settings_line_add_type_here_mobile)) {
+        WizardCard(MobileIcons.Edit, stringResource(R.string.settings_add_type_here), stringResource(R.string.setup_add_playlist_description)) {
             vm.consumeRemotePayload()
             onNew()
         }

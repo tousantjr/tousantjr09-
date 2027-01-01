@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">Åbn MPTV, når tv’et tændes</string>
     <string name="settings_auto_start_wake_description">Åbn MPTV, når tv’et vågner fra dvale</string>
     <string name="settings_catchup_player_internal">MPTV-afspiller</string>
-    <string name="settings_dns_toggle_description">Foretag alle MPTV-domæneopslag via en brugerdefineret DNS-server.</string>
+    <string name="settings_dns_toggle_description">Brug brugerdefineret DNS til MPTV og ExoPlayer. mpv bruger systemets DNS.</string>
     <string name="settings_ffmpeg_audio_description">Til: ExoPlayer kan også afkode lyd, som enheden ikke har en dekoder til, f.eks. DTS, TrueHD eller MP2. Enhedens egne dekodere kommer stadig først. Fra: ExoPlayer bruger kun enhedens dekodere. mpv afkoder altid med FFmpeg. En ændring genstarter MPTV.</string>
     <string name="settings_ffmpeg_audio_restart_message">Lyddekoderen skifter, når MPTV er genstartet.</string>
     <string name="settings_help_app_icon">MPTV-ikonet på tv’ets startskærm. Det kan tage et øjeblik, før startskærmen viser ændringen.</string>
@@ -69,8 +69,6 @@
     <string name="settings_sources_probe_unknown">MPTV kunne ikke finde ud af, hvor mange kanaler denne udbyder tillader.</string>
     <string name="settings_sources_probe_warning">Mange udbydere oplyser aldrig, hvor mange kanaler du må se samtidig, så MPTV finder ud af det ved at åbne nogle stykker og se, hvilke der overlever. Alt, der afspilles nu, stopper, og det kan tage op til to minutter.</string>
     <string name="settings_surround_forced_description">Surround – send Dolby/DTS til en ægte 5.1/7.1-modtager. Hvis lyden forsvinder eller hakker, falder MPTV stadig tilbage til stereo og fortæller dig det.</string>
-    <string name="setup_byo_source_description">MPTV er en afspiller — tilføj din egen Xtream-, M3U- eller Stalker-kilde.</string>
-    <string name="setup_disclaimer">MPTV er udelukkende en medieafspiller. Den indeholder ingen kanaler, afspilningslister eller noget indhold. Du er selv ansvarlig for at tilføje dine egne Xtream-, M3U- eller Stalker-kilder, som du har lovlig adgang til.</string>
     <string name="setup_line_app_icon">Sådan vises MPTV på tv’ets startskærm</string>
     <string name="setup_line_app_icon_mobile">Sådan vises MPTV på din startskærm</string>
     <string name="setup_set_up_owntv">Konfigurer MPTV</string>

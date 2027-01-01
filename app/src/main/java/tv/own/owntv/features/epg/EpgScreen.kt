@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -191,7 +192,7 @@ fun EpgScreen(
     /** Required: every live tune in the app goes through the one shared path in LiveViewModel, so a
      *  channel gets the same Prefer HLS handling, ExoPlayer→mpv ladder, per-channel engine pin and
      *  external-player routing however the user reached it. */
-    onPlayChannel: (channel: ChannelEntity, channels: List<ChannelEntity>) -> Unit,
+    onPlayChannel: (channel: ChannelEntity, channels: List<ChannelEntity>, key: LiveKey) -> Unit,
     /** "Watch from start" on a catch-up programme. Required for the same reason, and additionally so the
      *  archive is tracked as catch-up playback (which decides what engine toggle the player HUD offers). */
     onPlayCatchup: (channel: ChannelEntity, programme: EpgProgrammeEntity) -> Unit,
@@ -226,20 +227,36 @@ fun EpgScreen(
     val liveSelected by liveVm.selectedKey.collectAsStateWithLifecycle()
     val playlistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
+    // Settings → "Channel numbers": off hides the number here too, as in the channel list and player.
+    val showChannelNumbers by liveVm.showChannelNumbers.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val previewArmed by liveVm.previewArmed.collectAsStateWithLifecycle()
     val guidePreview by vm.guidePreview.collectAsStateWithLifecycle()
 
-    // Live TV's Guide view shows Live TV's own category; the TV Guide keeps its own choice. With "TV Guide
-    // follows Live TV" on, a fresh open starts on Live TV's remembered category, set before the first load
-    // so the guide does not load every channel's programmes first. A return (from the player, Settings,
-    // or a startup that already chose the category) keeps the one it has, and Live TV moving its focus
-    // never changes it.
+    // Live TV's Guide view shows Live TV's own category; the TV Guide keeps its own choice, remembered
+    // per profile. With "TV Guide follows Live TV" on, a fresh open starts on Live TV's remembered
+    // category instead, set before the first load so the guide does not load every channel's programmes
+    // first. A return (from the player, Settings, or a startup that already chose the category) keeps
+    // the one it has, and Live TV moving its focus never changes it.
     val categoryKey: LiveKey? = if (liveMode) liveSelected.takeUnless { it == LiveKey.All } else categoryFilter
     val followsLive by liveVm.guideFollowsLive.collectAsStateWithLifecycle()
-    LaunchedEffect(liveMode, liveSelected) { if (liveMode) vm.setCategoryFilter(liveSelected) }
+    LaunchedEffect(liveMode, liveSelected) { if (liveMode) vm.placeCategoryFilter(liveSelected) }
+    // A switch to another playlist can leave the Guide on a list that playlist does not have (Catch-up,
+    // another playlist's folder). The header then reads "All channels" while the old filter still
+    // empties the grid, so fall back to All, as Live TV does. Checked against the complete rail, never
+    // the placeholder one, where a folder that still exists would look gone.
+    LaunchedEffect(railItems, categoryFilter, liveMode) {
+        val key = categoryFilter ?: return@LaunchedEffect
+        if (liveMode) return@LaunchedEffect
+        val rail = kotlinx.coroutines.withTimeoutOrNull(5_000) { liveVm.completeRail() } ?: return@LaunchedEffect
+        if (rail.none { it.key == key }) vm.placeCategoryFilter(null)
+    }
     LaunchedEffect(Unit) {
-        if (!liveMode && !restoreFocus) liveVm.guideOpeningKey()?.let(vm::setCategoryFilter)
+        // The opening category, before the first load: Live TV's when the Guide follows it, otherwise
+        // the Guide's own — restored against the complete rail so a deleted folder falls back to All.
+        if (!liveMode && !restoreFocus) {
+            vm.placeOpeningCategory({ liveVm.guideOpeningKey() }, { liveVm.completeRail() })
+        }
         vm.load() // reload from DB each time the guide is opened
     }
 
@@ -288,7 +305,7 @@ fun EpgScreen(
     fun rowFocus(i: Int): FocusRequester = rowRequesters.getOrPut(i) { FocusRequester() }
     var focusedRow by remember { mutableIntStateOf(0) }
     var gridHasFocus by remember { mutableStateOf(false) }
-    var cursorTime by remember { mutableStateOf(0L) }
+    var cursorTime by remember { mutableLongStateOf(0L) }
     // Row stage (false): ▲ ▼ move between channels, ◀ leaves for the menu. Cell stage (true): ◀ ▶ go
     // through the programmes. Without it, reaching the channel list meant ◀ past every programme.
     var inCellMode by remember { mutableStateOf(false) }
@@ -350,18 +367,24 @@ fun EpgScreen(
     // The playing channel's category is opened once; if the channel is still not listed, the old target is used.
     var categoryOpenedFor by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(restoreFocus, state.loading, state.channels) {
-        if (!restoreFocus || state.loading || state.channels.isEmpty()) return@LaunchedEffect
-        val playing = previewChannel.takeIf { vm.playerClosed && previewEnabled }
+        if (!restoreFocus || state.loading) return@LaunchedEffect
+        // Nothing to focus in an empty grid: drop the mark rather than carry it into the next mount,
+        // where it would open a category for a channel this screen never showed.
+        if (state.channels.isEmpty()) {
+            vm.focusPlayingOnLoad = false
+            return@LaunchedEffect
+        }
+        val playing = previewChannel.takeIf { vm.focusPlayingOnLoad && previewEnabled }
         val playingIdx = playing?.let { ch -> state.channels.indexOfFirst { it.id == ch.id } } ?: -1
         if (playing != null && playingIdx < 0 && categoryOpenedFor != playing.id) {
             categoryOpenedFor = playing.id
             val key = liveVm.railKeyOf(playing)
             if (key != (categoryKey ?: LiveKey.All)) {
-                if (liveMode) liveVm.show(key) else vm.setCategoryFilter(key) // the playing channel's, not a pick
+                if (liveMode) liveVm.show(key) else vm.placeCategoryFilter(key) // the playing channel's, not a pick
                 return@LaunchedEffect // runs again when that category has loaded
             }
         }
-        vm.playerClosed = false
+        vm.focusPlayingOnLoad = false
         categoryOpenedFor = null
         val idx = if (playing != null && playingIdx >= 0) {
             vm.noteChannelTuned(playing)
@@ -410,7 +433,12 @@ fun EpgScreen(
     }
 
     val channelsNow = state.channels
-    val watch: (ChannelEntity) -> Unit = { ch -> vm.noteChannelTuned(ch); onPlayChannel(ch, channelsNow) }
+    val watch: (ChannelEntity) -> Unit = { ch ->
+        vm.noteChannelTuned(ch)
+        // The Guide's visible list travels with the channel: it is the zap context, as it is for a row
+        // in Live TV (see LiveViewModel.watchFromGuide).
+        onPlayChannel(ch, channelsNow, categoryKey ?: LiveKey.All)
+    }
     val playFromStart: (ChannelEntity, EpgProgrammeEntity) -> Unit = { ch, p ->
         when (catchupPlayer) {
             SettingsRepository.CatchupPlayer.ASK -> askPlayerFor = ch to p
@@ -503,7 +531,7 @@ fun EpgScreen(
         val videoChannel = if (effectivePreview) previewChannel ?: topChannel else topChannel
         GuideVideo(
             channel = videoChannel,
-            channelLine = videoChannel?.let { listOfNotNull(it.number?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ") },
+            channelLine = videoChannel?.let { listOfNotNull(it.number?.takeIf { showChannelNumbers }?.toString(), ProviderTags.parse(it.name).name).joinToString(" · ") },
             nowTitle = videoChannel?.let { ch -> programmeAt(vm.cachedProgrammes(ch), liveNow)?.takeIf { liveNow < it.stopMs }?.title },
             previewEngine = liveVm.previewEngine,
             showVideo = effectivePreview && previewArmed,
@@ -607,8 +635,10 @@ fun EpgScreen(
                 state.channels.isEmpty() -> GuideEmpty(title = state.message?.let { epgMessageText(it) } ?: stringResource(R.string.content_epg_no_guide))
                 else -> {
                     val gx = fx(48) + labelW
-                    // The number column fits the longest channel number (38 = three digits).
-                    val numberWidth = maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f).mpx
+                    // The number column fits the longest channel number (38 = three digits). With numbers off
+                    // the label leaves it out and the name takes the room, so there is nothing to measure.
+                    val numberWidth = if (!showChannelNumbers) 0.mpx
+                        else maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f).mpx
                     GuideRuler(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = readScrollPx,
                         modifier = Modifier.padding(start = gx).width(timelineW).height(40.mpx),
@@ -640,6 +670,7 @@ fun EpgScreen(
                                     dot = playlistMarks[channel.sourceId]?.shownColor,
                                     labelWidth = labelW,
                                     numberWidth = numberWidth,
+                                    showNumber = showChannelNumbers,
                                     windowStart = state.windowStart,
                                     windowEnd = state.windowEnd,
                                     now = liveNow,
@@ -716,7 +747,7 @@ fun EpgScreen(
                         if (liveMode) {
                             liveVm.select(key)
                         } else {
-                            vm.setCategoryFilter(key)
+                            vm.selectCategoryFilter(key)
                             if (followsLive) liveVm.select(key) // one remembered category for both
                         }
                     }
@@ -748,7 +779,7 @@ fun EpgScreen(
             title = p.title,
             subtitle = listOf(
                 stringResource(R.string.content_live_time_range_plain, formatTime(p.startMs), formatTime(p.stopMs)),
-                listOfNotNull(ch.number?.toString(), ProviderTags.parse(ch.name).name).joinToString(" "),
+                listOfNotNull(ch.number?.takeIf { showChannelNumbers }?.toString(), ProviderTags.parse(ch.name).name).joinToString(" "),
             ).joinToString(" · "),
             actions = actionsFor(ch, p),
             leadMinutes = leadMinutes,
@@ -760,6 +791,7 @@ fun EpgScreen(
         ProgrammeDayPage(
             vm = vm,
             channel = ch,
+            showNumber = showChannelNumbers,
             focusStartMs = p.startMs,
             onWatch = { watch(ch) },
             onPlayFromStart = { prog -> playFromStart(ch, prog) },
@@ -787,6 +819,7 @@ fun EpgScreen(
             channel = ch,
             isFavorite = ch.id in vm.favoriteChannelIds.collectAsStateWithLifecycle().value,
             epgOffsetValue = vm.currentEpgShift(ch)?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short),
+            showNumber = showChannelNumbers,
             onWatch = { watch(ch) },
             onFavorite = { vm.toggleFavoriteChannel(ch) },
             onAutoMatch = { vm.autoMatchOne(ch) },
@@ -865,6 +898,7 @@ private fun GuideRow(
     dot: Color?,
     labelWidth: androidx.compose.ui.unit.Dp,
     numberWidth: androidx.compose.ui.unit.Dp,
+    showNumber: Boolean,
     windowStart: Long,
     windowEnd: Long,
     now: Long,
@@ -899,7 +933,7 @@ private fun GuideRow(
     LaunchedEffect(focused, cursorTime, programmes) { if (focused) onShow(programmeAt(programmes, cursorTime)) }
     val rowSelected = focused && !cellMode
     Row(Modifier.fillMaxWidth().height(GuideGridDefaults.RowHeight), verticalAlignment = Alignment.CenterVertically) {
-        GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
+        GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, showNumber = showNumber, modifier = Modifier.width(labelWidth))
         Box(
             Modifier
                 .weight(1f)

@@ -11,7 +11,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the finger turned out to be doing. Decided once per gesture and never revised. */
-private enum class Mode { UNDECIDED, SCRUB, LEFT_COLUMN, RIGHT_COLUMN, MIDDLE_COLUMN, PINCH, HOLD }
+private enum class Mode { UNDECIDED, SCRUB, ZAP, LEFT_COLUMN, RIGHT_COLUMN, MIDDLE_COLUMN, PINCH, HOLD }
 
 /**
  * How far up or down the middle of the screen a finger has to travel before it counts as a swipe.
@@ -34,6 +34,11 @@ private const val SWIPE_FRACTION = 0.15f
  * The screen is read in vertical thirds: the outer two adjust brightness and volume, the middle one
  * is where a swipe down docks the player and a swipe up opens the channel list. **No gesture is the
  * only way to reach anything** — every one of these has a button on the controls as well.
+ *
+ * [levelSwipes] off hands the outer thirds to the middle: the whole width then swipes up and down,
+ * and brightness and volume stay on their buttons. [onZap] non-null turns a sideways swipe from a
+ * scrub into one channel step — left is the next channel, right the previous one — decided at the
+ * end of the swipe and held to the same distance as the vertical ones.
  */
 fun Modifier.playerGestures(
     onTap: () -> Unit,
@@ -49,7 +54,9 @@ fun Modifier.playerGestures(
     onSpeedHold: (held: Boolean) -> Unit,
     onTwoFingerTap: () -> Unit,
     sensitivity: Float = 1f,
-): Modifier = pointerInput(sensitivity) {
+    levelSwipes: Boolean = true,
+    onZap: ((next: Boolean) -> Unit)? = null,
+): Modifier = pointerInput(sensitivity, levelSwipes, onZap != null) {
     val slop = viewConfiguration.touchSlop
     val longPress = viewConfiguration.longPressTimeoutMillis
     val doubleTap = viewConfiguration.doubleTapTimeoutMillis
@@ -93,9 +100,10 @@ fun Modifier.playerGestures(
                     travel += delta
                     if (mode == Mode.UNDECIDED && travel.getDistance() > slop) {
                         mode = if (abs(travel.x) > abs(travel.y)) {
-                            Mode.SCRUB
+                            if (onZap != null) Mode.ZAP else Mode.SCRUB
                         } else {
                             when {
+                                !levelSwipes -> Mode.MIDDLE_COLUMN
                                 startX < size.width / 3f -> Mode.LEFT_COLUMN
                                 startX > size.width * 2f / 3f -> Mode.RIGHT_COLUMN
                                 else -> Mode.MIDDLE_COLUMN
@@ -123,6 +131,7 @@ fun Modifier.playerGestures(
         when (mode) {
             Mode.HOLD -> onSpeedHold(false)
             Mode.SCRUB -> onScrubEnd()
+            Mode.ZAP -> if (abs(travel.x) > size.width * SWIPE_FRACTION) onZap?.invoke(travel.x < 0)
             // A swipe has to be a real one. What classified this gesture was the system's touch slop
             // — about three millimetres — so *any* slip past it counted: reaching for the pause
             // button with a thumb that slid on the way shrank the player into the mini window, or

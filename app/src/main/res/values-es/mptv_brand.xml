@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">Abrir MPTV cuando se enciende la TV</string>
     <string name="settings_auto_start_wake_description">Abrir MPTV cuando la TV sale del modo de espera</string>
     <string name="settings_catchup_player_internal">Reproductor de MPTV</string>
-    <string name="settings_dns_toggle_description">Resolver todas las consultas de dominios de MPTV mediante un servidor DNS personalizado.</string>
+    <string name="settings_dns_toggle_description">Usar un DNS personalizado para MPTV y ExoPlayer. mpv usa el DNS del sistema.</string>
     <string name="settings_ffmpeg_audio_description">Activado: ExoPlayer también puede decodificar el sonido para el que el dispositivo no tiene decodificador, como DTS, TrueHD o MP2. Los decodificadores propios del dispositivo siguen teniendo prioridad. Desactivado: ExoPlayer usa solo los decodificadores del dispositivo. mpv siempre decodifica con FFmpeg. Al cambiarlo, MPTV se reinicia.</string>
     <string name="settings_ffmpeg_audio_restart_message">El decodificador de audio cambia cuando MPTV se reinicia.</string>
     <string name="settings_help_app_icon">El icono de MPTV en la pantalla de inicio del televisor. El iniciador puede tardar un momento en mostrar el cambio.</string>
@@ -70,8 +70,6 @@
     <string name="settings_sources_probe_unknown">MPTV no pudo determinar cuántos canales permite este proveedor.</string>
     <string name="settings_sources_probe_warning">Muchos proveedores nunca indican cuántos canales puedes ver a la vez, así que MPTV lo averigua abriendo algunos y viendo cuáles resisten. Todo lo que se esté reproduciendo se detendrá, y esto puede tardar hasta dos minutos.</string>
     <string name="settings_surround_forced_description">Sonido envolvente: envía Dolby/DTS a un receptor 5.1/7.1 real. Si se queda en silencio o tartamudea, MPTV vuelve al estéreo y te avisa.</string>
-    <string name="setup_byo_source_description">MPTV es un reproductor: añade tu propia fuente Xtream, M3U o Stalker.</string>
-    <string name="setup_disclaimer">MPTV es únicamente un reproductor multimedia. No incluye canales, listas de reproducción ni contenido. Eres responsable de añadir tus propias fuentes Xtream, M3U o Stalker a las que tengas acceso legal.</string>
     <string name="setup_line_app_icon">Cómo aparece MPTV en la pantalla de inicio de la tele</string>
     <string name="setup_line_app_icon_mobile">Cómo aparece MPTV en tu pantalla de inicio</string>
     <string name="setup_set_up_owntv">Configurar MPTV</string>

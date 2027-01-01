@@ -47,7 +47,7 @@ internal fun FixChannelMenu(match: Match, channel: ChannelEntity, vm: SportsView
                     modifier = Modifier.focusRequester(first),
                 )
                 match.competitors.forEach { c ->
-                    val team = FollowedTeam(match.sport, c.team.id, c.team.name, c.team.abbreviation)
+                    val team = FollowedTeam(match.sport, c.team.id, c.team.name, c.team.abbreviation, tv.own.owntv.core.sports.model.League.keyOf(match.sport, match.leagueSlug))
                     StageMenuItem(
                         text = stringResource(R.string.sports_always_for, c.team.name),
                         icon = OwnTVIcon.STAR,

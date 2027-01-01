@@ -52,6 +52,14 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="audio/*" />
+        </intent>
     </queries>
 
     <application
@@ -66,7 +74,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.OwnTVMobile"
         android:usesCleartextTraffic="true"
-        tools:targetApi="26">
+        tools:targetApi="33">
 
         <!-- Disable WorkManager default auto-init; OwnTVMobileApp provides the Configuration, which
              is what installs core's Koin-aware WorkerFactory. -->

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">通过链接、Xtream 登录、Stalker 门户或文件添加播放列表，也可重新同步或删除。</string>
+    <string name="settings_line_add_type_here">用遥控器输入 Xtream、M3U 或 Stalker</string>
+    <string name="settings_line_source_type">Xtream、M3U 或 Stalker 门户</string>
+    <string name="setup_byo_source_description">MPTV 是一款播放器——请自行添加 Xtream、M3U 或 Stalker 源。</string>
+    <string name="setup_disclaimer">MPTV 仅是一款媒体播放器。其中不包含任何频道、播放列表或内容。你有责任自行添加具有合法访问权限的 Xtream、M3U 或 Stalker 源。</string>
+</resources>

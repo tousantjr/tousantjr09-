@@ -343,12 +343,12 @@ fun MobileNavHost(
             // ways of saying "keep it playing". Back has its own path and stops the stream, so it
             // never reaches here and never raises the flag.
             val miniRequested = LocalMiniRequested.current
-            PlayerScreen(
-                onExit = {
-                    miniRequested.value = true
-                    navController.popBackStack()
-                },
-            )
+            val minimize = {
+                miniRequested.value = true
+                navController.popBackStack()
+                Unit
+            }
+            PlayerScreen(onExit = minimize)
         }
         page(
             route = SETUP_ROUTE_PATTERN,

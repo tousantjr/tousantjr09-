@@ -7,6 +7,30 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v1.0.34 — 2027-01-01
+
+**Database v58**
+
+### ✨ New features
+- **Updated to OwnTV 5.2.3**
+- **Skip intro, recap, credits and preview**
+- **Subtitles from a folder**
+- **Watch history can be turned off per profile, or for Live TV, Movies or Series**
+- **Prefer HLS for catch-up, per playlist**
+- **Archive page for catch-up days**
+- **Player: choose what Up and Down do**
+- **Remote shortcut keys for Favorite and Download**
+- **Home: hold OK on a Trending poster for its menu**
+- **Free frame timing**
+- **Sports: college leagues and standings per sport**
+- **New languages: Ukrainian and Central Kurdish**
+
+### 🐛 Fixes
+- **Auto frame rate on 25 and 30 fps channels**
+- **Surround sound, catch-up and timeshift fixes**
+- **TV Guide keeps its category**
+- **A film that cannot open no longer crashes or leaves the old player up**
+
 ## v1.0.33 — 2026-12-09
 
 ### 🐛 Fixes

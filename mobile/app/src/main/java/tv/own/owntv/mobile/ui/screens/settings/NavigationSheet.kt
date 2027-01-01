@@ -80,7 +80,7 @@ fun NavigationSheet(vm: SettingsViewModel, onDismiss: () -> Unit) {
         if (!dynamic) {
             // Home is never offered: hiding it would leave a playlist with no channels and no films with
             // nothing at all in the bar.
-            MainSection.browseOrder.filter { it != MainSection.HOME }.forEach { section ->
+            MainSection.browseOrder.filter { it != MainSection.HOME && it != MainSection.FILES }.forEach { section ->
                 val shown = section.name !in hidden
                 StageSettingRow(
                     title = stringResource(section.labelRes),

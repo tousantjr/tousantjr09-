@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">Ireki MPTV telebista pizten denean</string>
     <string name="settings_auto_start_wake_description">Ireki MPTV telebista lo-egoeratik esnatzen denean</string>
     <string name="settings_catchup_player_internal">MPTV erreproduzigailua</string>
-    <string name="settings_dns_toggle_description">Ebatzi MPTVren domeinu-bilaketa guztiak DNS zerbitzari pertsonalizatu baten bidez.</string>
+    <string name="settings_dns_toggle_description">Erabili DNS pertsonalizatua MPTV eta ExoPlayer aplikazioetan. mpv-k sistemaren DNSa erabiltzen du.</string>
     <string name="settings_ffmpeg_audio_description">Aktibatuta: ExoPlayer-ek gailuak deskodetzailerik ez duen soinua ere deskodetu dezake, adibidez DTS, TrueHD edo MP2. Gailuaren deskodetzaileek lehentasuna dute oraindik. Desaktibatuta: ExoPlayer-ek gailuaren deskodetzaileak soilik erabiltzen ditu. mpv-k beti FFmpeg bidez deskodetzen du. Aldatzean MPTV berrabiarazten da.</string>
     <string name="settings_ffmpeg_audio_restart_message">Audio-deskodetzailea MPTV berrabiarazi ondoren aldatzen da.</string>
     <string name="settings_help_app_icon">Zure telebistaren hasierako pantailako MPTV ikonoa. Baliteke abiarazleak une bat behar izatea aldaketa erakusteko.</string>
@@ -69,8 +69,6 @@
     <string name="settings_sources_probe_unknown">MPTVk ezin izan du jakin hornitzaile honek zenbat kanal onartzen dituen.</string>
     <string name="settings_sources_probe_warning">Hornitzaile askok ez dute inoiz esaten zenbat kanal ikus ditzakezun aldi berean, beraz MPTVk hainbat ireki eta zeintzuk irauten duten ikusiz jakiten du. Orain erreproduzitzen ari den guztia gelditu egingo da, eta honek bi minutu arte iraun dezake.</string>
     <string name="settings_surround_forced_description">Surround — bidali Dolby/DTS benetako 5.1/7.1 hartzaile bati. Isildu edo eten-etenka egiten badu, MPTVk estereora itzultzen da eta jakinarazten dizu.</string>
-    <string name="setup_byo_source_description">MPTV erreproduzigailua da — ekarri zure Xtream, M3U edo Stalker iturburua.</string>
-    <string name="setup_disclaimer">MPTV multimedia-erreproduzigailu hutsa da. Ez du kanalik, erreprodukzio-zerrendarik edo edukirik barne hartzen. Zure ardura da legez atzitu ditzakezun Xtream, M3U edo Stalker iturburuak gehitzea.</string>
     <string name="setup_line_app_icon">MPTV nola agertzen den telebistaren hasierako pantailan</string>
     <string name="setup_line_app_icon_mobile">Nola agertzen den MPTV hasierako pantailan</string>
     <string name="setup_set_up_owntv">Konfiguratu MPTV</string>

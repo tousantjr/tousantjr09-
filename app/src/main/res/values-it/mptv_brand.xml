@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">Apri MPTV quando la TV si accende</string>
     <string name="settings_auto_start_wake_description">Apri MPTV quando la TV esce dallo standby</string>
     <string name="settings_catchup_player_internal">Player di MPTV</string>
-    <string name="settings_dns_toggle_description">Risolvi tutte le ricerche dei domini di MPTV tramite un server DNS personalizzato.</string>
+    <string name="settings_dns_toggle_description">Usa un DNS personalizzato per MPTV ed ExoPlayer. mpv usa il DNS di sistema.</string>
     <string name="settings_ffmpeg_audio_description">Attivo: ExoPlayer può decodificare anche l\'audio per cui il dispositivo non ha un decoder, come DTS, TrueHD o MP2. I decoder del dispositivo restano prioritari. Disattivo: ExoPlayer usa solo i decoder del dispositivo. mpv decodifica sempre con FFmpeg. Modificarlo riavvia MPTV.</string>
     <string name="settings_ffmpeg_audio_restart_message">Il decoder audio cambia dopo il riavvio di MPTV.</string>
     <string name="settings_help_app_icon">L’icona di MPTV nella schermata Home del TV. Il launcher potrebbe impiegare un momento a mostrare la modifica.</string>
@@ -70,8 +70,6 @@
     <string name="settings_sources_probe_unknown">MPTV non è riuscito a stabilire quanti canali consente questo provider.</string>
     <string name="settings_sources_probe_warning">Molti provider non dicono mai quanti canali puoi guardare contemporaneamente, così MPTV lo scopre aprendone alcuni e vedendo quali resistono. Tutto ciò che è in riproduzione si fermerà e l’operazione può richiedere fino a due minuti.</string>
     <string name="settings_surround_forced_description">Surround — invia Dolby/DTS a un vero ricevitore 5.1/7.1. Se l\'audio va in muto o ha degli intoppi, MPTV torna comunque allo stereo e te lo segnala.</string>
-    <string name="setup_byo_source_description">MPTV è un player: aggiungi la tua fonte Xtream, M3U o Stalker.</string>
-    <string name="setup_disclaimer">MPTV è solo un player multimediale. Non include canali, playlist né contenuti. Sei responsabile dell\'aggiunta delle tue fonti Xtream, M3U o Stalker accessibili legalmente.</string>
     <string name="setup_line_app_icon">Come appare MPTV nella schermata iniziale della TV</string>
     <string name="setup_line_app_icon_mobile">Come appare MPTV nella tua schermata Home</string>
     <string name="setup_set_up_owntv">Configura MPTV</string>

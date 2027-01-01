@@ -78,6 +78,10 @@ class DetailViewModel(
     private val subtitleController: SubtitleController,
     private val customize: CustomizationStore,
     private val traktResume: tv.own.owntv.mobile.trakt.TraktResume,
+    /** A Jellyfin film's resume point and watched state, fetched fresh when its page opens. */
+    private val jellyfinProgress: tv.own.owntv.core.jellyfin.JellyfinProgress,
+    /** The panel's own details for an Xtream film its list left without a plot. */
+    private val providerDetails: tv.own.owntv.core.metadata.ProviderMovieDetails,
 ) : ViewModel() {
 
     private data class Target(val tab: LibraryTab, val id: Long)
@@ -135,6 +139,7 @@ class DetailViewModel(
 
     /** The page arrives in two steps: the category and its titles at once, TMDB when it answers. */
     private suspend fun loadMoviePage(film: MovieEntity) {
+        jellyfinProgress.refreshTitle(MediaType.MOVIE, film.id)
         val mode = settings.metadataMode.first()
         val category = film.categoryId?.let { categoryDao.getById(it) }
         val pid = profileId.value
@@ -313,6 +318,7 @@ class DetailViewModel(
                     // A position paused on another device (Trakt) folds into the saved one the Resume
                     // button reads — the progress flow above picks the merged row up. See TraktResume.
                     launch { traktResume.mergeMovie(film) }
+                    launch { providerDetails.complete(film).takeIf { it != film }?.let { _movie.compareAndSet(film, it) } }
                     loadMoviePage(film)
                 }
                 return@launch

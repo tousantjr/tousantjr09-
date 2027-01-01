@@ -37,6 +37,8 @@ val libraryModule = module {
             watchSession = get(),
             trakt = get(),
             customize = get(),
+            skip = get(),
+            downloadPlayback = get(),
         )
     }
     viewModelOf(::LibraryViewModel)

@@ -1,6 +1,6 @@
 package tv.own.owntv.mobile.di
 
-import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import tv.own.owntv.mobile.ui.screens.downloads.DownloadsViewModel
@@ -12,7 +12,7 @@ import tv.own.owntv.mobile.ui.screens.downloads.DownloadsViewModel
 val downloadsModule = module {
     viewModel {
         DownloadsViewModel(
-            context = androidContext(),
+            context = androidApplication(),
             downloadDao = get(),
             movieDao = get(),
             seriesDao = get(),

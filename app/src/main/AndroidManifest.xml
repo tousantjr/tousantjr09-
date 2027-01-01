@@ -47,6 +47,14 @@
          without it Search would hide the microphone even where one exists. -->
     <queries>
         <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="video/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="content" android:mimeType="audio/*" />
+        </intent>
+        <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
@@ -63,8 +71,7 @@
         android:roundIcon="@mipmap/owntv_icon_eggshell"
         android:supportsRtl="true"
         android:theme="@style/Theme.OwnTV"
-        android:usesCleartextTraffic="true"
-        tools:targetApi="26">
+        android:usesCleartextTraffic="true">
 
         <!-- Exposes the downloaded update APK to the system installer. -->
         <provider
@@ -121,12 +128,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -151,12 +155,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -181,12 +182,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -211,12 +209,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -241,12 +236,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -271,12 +263,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -301,12 +290,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -331,12 +317,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 
@@ -362,12 +345,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="play"
-                    android:scheme="owntv" />
-                <data
-                    android:host="open"
-                    android:scheme="owntv" />
+                <data android:scheme="owntv" />
+                <data android:host="play" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
 

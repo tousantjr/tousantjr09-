@@ -44,8 +44,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -53,6 +55,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
@@ -180,8 +183,8 @@ private fun BoxScope.SheetLayer(entry: SheetEntry) {
     val scope = rememberCoroutineScope()
     val state = remember { AnchoredDraggableState(SheetAnchor.HIDDEN) }
 
-    var containerHeight by remember { mutableStateOf(0) }
-    var sheetHeight by remember { mutableStateOf(0) }
+    var containerHeight by remember { mutableIntStateOf(0) }
+    var sheetHeight by remember { mutableIntStateOf(0) }
 
     // Anchors are translations downward from the resting position, so the sheet is simply laid out
     // at the bottom of the screen and pushed off it by its own height.
@@ -234,7 +237,20 @@ private fun BoxScope.SheetLayer(entry: SheetEntry) {
         }
         opened = true
         snapshotFlow { state.settledValue }
-            .collect { if (it == SheetAnchor.HIDDEN) entry.onDismissRequest() }
+            .collect {
+                if (it != SheetAnchor.HIDDEN) return@collect
+                entry.onDismissRequest()
+                // A sheet with steps answers a dismissal by going back one step and stays open. Left
+                // at HIDDEN, it is off screen while its full-screen scrim still takes every touch, and
+                // the app looks frozen. Once the caller has recomposed, a sheet still here comes back
+                // up with its new step; one the caller removed has cancelled this coroutine by then.
+                // Three frames: a step held in a StateFlow reaches the screen through a collector that
+                // is resumed on a later dispatch, not in the same frame.
+                repeat(3) { withFrameNanos { } }
+                runCatching {
+                    if (animations == AnimationLevel.OFF) state.snapTo(landing) else state.animateTo(landing)
+                }
+            }
     }
 
     // The keyboard takes the bottom half of the screen, which is exactly where a half-open sheet
@@ -281,19 +297,21 @@ private fun BoxScope.SheetLayer(entry: SheetEntry) {
         }
     }
 
-    val offset = if (state.anchors.size > 0) state.requireOffset() else sheetHeight.toFloat()
+    // Read only from the draw and placement lambdas below: the offset changes every frame of a drag
+    // or animation, and reading it here would recompose the whole host each frame.
+    val offset = { if (state.anchors.size > 0) state.requireOffset() else sheetHeight.toFloat() }
     val stagePalette = LocalStagePalette.current
     // A Stage sheet (`.ph .sheet`) runs edge to edge at the bottom with only its top corners curved, and
     // keeps 30 dp under its last row — never less than the gesture bar.
     val stageShape = RoundedCornerShape(topStart = StageRadii.Sheet, topEnd = StageRadii.Sheet)
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val shown = if (sheetHeight > 0) (1f - offset / sheetHeight).coerceIn(0f, 1f) else 0f
+    val shown = { if (sheetHeight > 0) (1f - offset() / sheetHeight).coerceIn(0f, 1f) else 0f }
 
     Box(
         Modifier
             .fillMaxSize()
             .onSizeChanged { containerHeight = it.height }
-            .background(stagePalette.scrim.let { it.copy(alpha = it.alpha * shown * (1f - backProgress.value)) })
+            .drawBehind { drawRect(stagePalette.scrim.let { it.copy(alpha = it.alpha * shown() * (1f - backProgress.value)) }) }
             // Tapping away is a dismissal, and it is the sheet that animates out rather than the
             // whole layer blinking off. The scrim also swallows the touches the page behind must not
             // receive while a modal sheet is open. It must never take focus: it is a full-screen
@@ -303,7 +321,26 @@ private fun BoxScope.SheetLayer(entry: SheetEntry) {
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { scope.launch { close() } },
+                onClick = {
+                    scope.launch {
+                        // A sheet already at rest off screen is invisible, yet its scrim covers the app:
+                        // nothing would move again on its own. Ask the caller to close it once more,
+                        // and bring it back up if the caller keeps it open.
+                        if (opened && state.settledValue == SheetAnchor.HIDDEN && !state.isAnimationRunning) {
+                            entry.onDismissRequest()
+                            repeat(3) { withFrameNanos { } }
+                            runCatching {
+                                if (animations == AnimationLevel.OFF) {
+                                    state.snapTo(SheetAnchor.EXPANDED)
+                                } else {
+                                    state.animateTo(SheetAnchor.EXPANDED)
+                                }
+                            }
+                        } else {
+                            close()
+                        }
+                    }
+                },
             ),
     )
 
@@ -326,7 +363,7 @@ private fun BoxScope.SheetLayer(entry: SheetEntry) {
             // A tall sheet with the keyboard up is the one case that reaches the top of the screen,
             // and its title must not end up printed across the clock.
             .statusBarsPadding()
-            .offset { IntOffset(0, offset.roundToInt()) }
+            .offset { IntOffset(0, offset().roundToInt()) }
             .graphicsLayer {
                 val shrink = lerp(1f, BACK_SCALE, backProgress.value)
                 scaleX = shrink

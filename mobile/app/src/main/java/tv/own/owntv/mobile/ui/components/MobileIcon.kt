@@ -119,6 +119,16 @@ object MobileIcons {
             line(22f, 15.5f, 20.5f, 20.4f, 15.6f, 18.9f)
         }
     }
+    // No Stage glyph: the player's rotate button — an upright phone with two arrows turning around it.
+    val ScreenRotation: ImageVector by lazy {
+        glyph() {
+            box(7.5f, 5f, 16.5f, 19f, 1.8f)
+            arc(12f, 12f, 10f, -80f, 60f)
+            line(18.7f, 6.8f, 21.4f, 8.6f, 22.3f, 5.5f)
+            arc(12f, 12f, 10f, 100f, 60f)
+            line(5.3f, 17.2f, 2.6f, 15.4f, 1.7f, 18.5f)
+        }
+    }
     val Restore: ImageVector by lazy {
         glyph() {
             arc(12f, 12f, 8.5f, 180f, -314f)

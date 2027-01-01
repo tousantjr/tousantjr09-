@@ -7,6 +7,27 @@
 > Issue numbers that are part of a title are fine; explanatory parentheticals are not. The detail —
 > what, why, files and verification — belongs in the commit message, never here.
 
+## v1.1.27 — 2027-01-01
+
+**Database v58**
+
+### ✨ New features
+- **Updated to OwnTV Mobile 1.1.3**
+- **Skip intro, recap, credits and preview**
+- **Subtitles from a folder**
+- **Watch history can be turned off per profile, or for Live TV, Movies or Series**
+- **Prefer HLS for catch-up, per playlist**
+- **Player: screen lock, Force 20:9 zoom and more swipe choices**
+- **Show or hide the password when editing a playlist**
+- **Sports: college leagues and standings per sport**
+- **New languages: Ukrainian and Central Kurdish**
+
+### 🐛 Fixes
+- **Casting: smoother handover to the TV, clearer errors and no crash on disconnect**
+- **Pages keep their place after full screen**
+- **The app no longer starts sideways**
+- **Catch-up and timeshift fixes**
+
 ## v1.1.26 — 2026-12-09
 
 ### 🐛 Fixes

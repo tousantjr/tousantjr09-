@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">電視開機後開啟 MPTV</string>
     <string name="settings_auto_start_wake_description">電視從待機喚醒後開啟 MPTV</string>
     <string name="settings_catchup_player_internal">MPTV 播放器</string>
-    <string name="settings_dns_toggle_description">透過自訂 DNS 伺服器解析 MPTV 的所有網域查詢。</string>
+    <string name="settings_dns_toggle_description">MPTV 和 ExoPlayer 使用自訂 DNS。mpv 使用系統 DNS。</string>
     <string name="settings_ffmpeg_audio_description">開啟：ExoPlayer 也能解碼裝置沒有解碼器的音訊，例如 DTS、TrueHD 或 MP2。裝置本身的解碼器仍然優先。關閉：ExoPlayer 只使用裝置的解碼器。mpv 一律使用 FFmpeg 解碼。變更後 MPTV 會重新啟動。</string>
     <string name="settings_ffmpeg_audio_restart_message">音訊解碼器會在 MPTV 重新啟動後切換。</string>
     <string name="settings_help_app_icon">電視主畫面上的 MPTV 圖示。啟動器可能需要片刻才會顯示變更。</string>
@@ -68,8 +68,6 @@
     <string name="settings_sources_probe_unknown">MPTV 無法判斷此供應商允許多少個頻道。</string>
     <string name="settings_sources_probe_warning">許多供應商從不說明你可以同時觀看多少個頻道，因此 MPTV 會開啟幾個頻道，看看哪些能持續播放來判斷。目前正在播放的內容會停止，此過程最多需要兩分鐘。</string>
     <string name="settings_surround_forced_description">環繞音效 — 將 Dolby/DTS 傳送至實體的 5.1/7.1 環繞擴大機。如果出現無聲或卡頓，MPTV 仍會自動切回立體聲並通知你。</string>
-    <string name="setup_byo_source_description">MPTV 是一款播放器，請自行提供 Xtream、M3U 或 Stalker 來源。</string>
-    <string name="setup_disclaimer">MPTV 僅為媒體播放器，不包含任何頻道、播放清單或內容。您有責任自行新增可合法存取的 Xtream、M3U 或 Stalker 來源。</string>
     <string name="setup_line_app_icon">MPTV 在電視主畫面上的樣子</string>
     <string name="setup_line_app_icon_mobile">MPTV 在主畫面上的樣子</string>
     <string name="setup_set_up_owntv">設定 MPTV</string>

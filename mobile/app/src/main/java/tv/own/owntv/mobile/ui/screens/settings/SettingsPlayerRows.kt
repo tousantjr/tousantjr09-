@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import tv.own.owntv.core.model.MediaType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -521,13 +522,23 @@ internal fun watchingSections(vm: SettingsViewModel): List<SettingSection> {
     // ASK: what core stores when nothing has been chosen.
     val resume = s.resumeMode.pref(SettingsRepository.ResumeMode.ASK)
     val gesture = s.gestureSensitivityPct.pref(100)
+    val sideways = s.swipeSidewaysLive.pref(SettingsRepository.SwipeSidewaysLive.SEEK)
+    val swipeDown = s.swipeDownAction.pref(SettingsRepository.SwipeDownAction.MINI_PLAYER)
+    val swipeLevels = s.swipeLevels.pref(true)
+    // What the profile in use keeps and may do. Here rather than in the profile editor, which holds
+    // only the profile itself, so these sit behind the Settings lock like every other setting.
+    val pid = s.activeProfileId.pref(-1L)
+    val historyLive = remember(pid) { s.historyEnabled(pid, MediaType.LIVE) }.pref(true)
+    val historyMovies = remember(pid) { s.historyEnabled(pid, MediaType.MOVIE) }.pref(true)
+    val historySeries = remember(pid) { s.historyEnabled(pid, MediaType.SERIES) }.pref(true)
+    val downloads = remember(pid) { s.downloadsAllowed(pid) }.pref(true)
     val multiview = s.multiviewEnabled.pref(false)
     val tiles = s.multiviewTiles.pref(DEFAULT_MULTIVIEW_TILES)
     // A value stored before "off" was withdrawn reads as docked, so the row never names a choice the sheet lacks.
     val mini = s.miniPlayerStyle.pref(SettingsRepository.MiniPlayerStyle.FLOATING)
         .takeIf { it != SettingsRepository.MiniPlayerStyle.OFF } ?: SettingsRepository.MiniPlayerStyle.DOCKED
     val pipSize = s.pipSize.pref(SettingsRepository.PipSize.MEDIUM)
-    return listOf(
+    return listOfNotNull(
         SettingSection(
             stringResource(R.string.settings_vp_cat_controls_resume),
             listOf(
@@ -560,8 +571,44 @@ internal fun watchingSections(vm: SettingsViewModel): List<SettingSection> {
                         gesture > 50, gesture < 200,
                     ),
                 ),
+                choiceItem(
+                    "vp_swipe_sideways_live", MobileIcons.SkipNext, g, stringResource(R.string.settings_swipe_sideways_live),
+                    stringResource(R.string.settings_swipe_sideways_live_description), null,
+                    listOf(
+                        SettingsChoice(SettingsRepository.SwipeSidewaysLive.SEEK, stringResource(R.string.settings_swipe_sideways_seek)),
+                        SettingsChoice(SettingsRepository.SwipeSidewaysLive.CHANNEL, stringResource(R.string.settings_swipe_sideways_channel)),
+                    ),
+                    sideways, SettingsRepository.SwipeSidewaysLive.SEEK, { m -> vm.edit { setSwipeSidewaysLive(m) } },
+                ),
+                choiceItem(
+                    "vp_swipe_down", MobileIcons.LiveTv, g, stringResource(R.string.settings_swipe_down),
+                    stringResource(R.string.settings_swipe_down_description), null,
+                    listOf(
+                        SettingsChoice(SettingsRepository.SwipeDownAction.MINI_PLAYER, stringResource(R.string.settings_swipe_down_mini_player)),
+                        SettingsChoice(SettingsRepository.SwipeDownAction.CHANNELS, stringResource(R.string.settings_swipe_down_channels)),
+                    ),
+                    swipeDown, SettingsRepository.SwipeDownAction.MINI_PLAYER, { a -> vm.edit { setSwipeDownAction(a) } },
+                ),
+                switchItem(
+                    "vp_swipe_levels", MobileIcons.BrightnessMedium, stringResource(R.string.settings_swipe_levels),
+                    stringResource(R.string.settings_swipe_levels_description), swipeLevels,
+                ) { vm.edit { setSwipeLevels(it) } },
             ),
         ),
+        if (pid >= 0) SettingSection(
+            stringResource(R.string.settings_profile_group),
+            listOf(
+                pageItem(
+                    "profile_history", MobileIcons.History, stringResource(R.string.profiles_save_history),
+                    stringResource(R.string.profiles_save_history_description),
+                    historySectionsLabel(historyLive, historyMovies, historySeries), SettingsLeaf.WATCH_HISTORY.route,
+                ),
+                switchItem(
+                    "profile_downloads", MobileIcons.Download, stringResource(R.string.profiles_allow_downloads),
+                    stringResource(R.string.profiles_allow_downloads_description), downloads,
+                ) { vm.edit { setDownloadsAllowed(pid, it) } },
+            ),
+        ) else null,
         SettingSection(
             stringResource(R.string.settings_vp_cat_multiview),
             listOfNotNull(
@@ -771,6 +818,45 @@ fun ExternalPlayerPage(modifier: Modifier = Modifier, vm: SettingsViewModel = ko
                 )
             }
         }
+    }
+}
+
+/** Settings › Watching & recording › Save watch history: one switch each for Live TV, Movies and Series. */
+@Composable
+fun WatchHistoryPage(modifier: Modifier = Modifier, vm: SettingsViewModel = koinViewModel()) {
+    val s = vm.settings
+    val pid = s.activeProfileId.pref(-1L)
+    val rows = listOf(
+        Triple(MediaType.LIVE, R.string.settings_history_live, remember(pid) { s.historyEnabled(pid, MediaType.LIVE) }.pref(true)),
+        Triple(MediaType.MOVIE, R.string.settings_history_movies, remember(pid) { s.historyEnabled(pid, MediaType.MOVIE) }.pref(true)),
+        Triple(MediaType.SERIES, R.string.settings_history_series, remember(pid) { s.historyEnabled(pid, MediaType.SERIES) }.pref(true)),
+    )
+    val note = stringResource(R.string.profiles_save_history_description)
+    SettingsStagePage(modifier) {
+        item(key = "note") { PageNote(note) }
+        if (pid >= 0) rows.forEach { (type, titleRes, on) ->
+            item(key = type.name) {
+                SettingItemRow(
+                    switchItem(type.name, MobileIcons.History, stringResource(titleRes), null, on) { vm.edit { setHistoryEnabled(pid, type, it) } },
+                    onOpenSheet = {}, onLongClick = null,
+                )
+            }
+        }
+    }
+}
+
+/** "On" (all three sections), "Off" (none), or the sections still kept. */
+@Composable
+private fun historySectionsLabel(live: Boolean, movies: Boolean, series: Boolean): String {
+    val on = buildList {
+        if (live) add(stringResource(R.string.settings_history_live))
+        if (movies) add(stringResource(R.string.settings_history_movies))
+        if (series) add(stringResource(R.string.settings_history_series))
+    }
+    return when (on.size) {
+        0 -> stringResource(R.string.common_off)
+        3 -> stringResource(R.string.common_on)
+        else -> on.joinToString(", ")
     }
 }
 
