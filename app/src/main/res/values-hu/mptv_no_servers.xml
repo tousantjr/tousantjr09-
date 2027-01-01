@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">Adjon hozzá lejátszási listát hivatkozásból, Xtream-bejelentkezésből, Stalker-portálról vagy fájlból, szinkronizálja újra, vagy távolítsa el.</string>
+    <string name="settings_line_add_type_here">Xtream, M3U vagy Stalker a távirányítóval</string>
+    <string name="settings_line_source_type">Xtream, M3U vagy Stalker-portál</string>
+    <string name="setup_byo_source_description">Az MPTV egy lejátszó — hozd a saját Xtream-, M3U- vagy Stalker-forrásodat.</string>
+    <string name="setup_disclaimer">Az MPTV kizárólag médialejátszó. Nem tartalmaz csatornákat, lejátszási listákat vagy tartalmat. A saját, legálisan elérhető Xtream-, M3U- vagy Stalker-forrásaid hozzáadása a te felelősséged.</string>
+</resources>

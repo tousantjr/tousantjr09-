@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_line_playlists_mobile">Adicionar, ressincronizar ou remover M3U / Xtream / Stalker</string>
+    <string name="setup_byo_source_description">O MPTV é um reprodutor — use sua própria fonte Xtream, M3U ou Stalker.</string>
+    <string name="setup_disclaimer">O MPTV é apenas um reprodutor de mídia. Ele não inclui canais, listas de reprodução nem conteúdo. Você é responsável por adicionar suas próprias fontes Xtream, M3U ou Stalker às quais tenha acesso legal.</string>
+</resources>

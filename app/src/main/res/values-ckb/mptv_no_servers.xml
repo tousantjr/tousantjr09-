@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">پلەیلیستێک زیاد بکە لە بەستەرێک، چوونەژوورەوەی Xtream، دەروازەی Stalker یان فایلێک، دووبارە هاوکاتی بکەرەوە یان لایبە.</string>
+    <string name="settings_line_add_type_here">Xtream، M3U یان Stalker بە ڕیمۆت</string>
+    <string name="settings_line_source_type">Xtream، M3U یان دەروازەی Stalker</string>
+    <string name="setup_byo_source_description">MPTV لێدەرێکە — سەرچاوەی Xtream، M3U یان Stalker ی خۆت بهێنە.</string>
+    <string name="setup_disclaimer">MPTV تەنها لێدەرێکی میدیایە. هیچ کەناڵ، لیستی پەخش یان ناوەڕۆکێکی تێدا نییە. تۆ بەرپرسیاری زیادکردنی سەرچاوەکانی Xtream، M3U یان Stalker ی خۆتی کە بە شێوەیەکی یاسایی دەستت پێیان دەگات.</string>
+</resources>

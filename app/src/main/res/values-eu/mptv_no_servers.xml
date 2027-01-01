@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">Gehitu erreprodukzio-zerrenda bat esteka, Xtream saio-hasiera, Stalker ataria edo fitxategi batetik, birsinkronizatu bat, edo kendu.</string>
+    <string name="settings_line_add_type_here">Xtream, M3U edo Stalker urrutiko aginteaz</string>
+    <string name="settings_line_source_type">Xtream, M3U edo Stalker ataria</string>
+    <string name="setup_byo_source_description">MPTV erreproduzigailua da — ekarri zure Xtream, M3U edo Stalker iturburua.</string>
+    <string name="setup_disclaimer">MPTV multimedia-erreproduzigailu hutsa da. Ez du kanalik, erreprodukzio-zerrendarik edo edukirik barne hartzen. Zure ardura da legez atzitu ditzakezun Xtream, M3U edo Stalker iturburuak gehitzea.</string>
+</resources>

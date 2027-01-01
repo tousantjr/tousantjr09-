@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPTV has no Jellyfin, WebDAV or SMB servers: :core's lines that list them, without them.
+     tools/brand/mptv_strings.py leaves these names to this file. -->
+<resources>
+    <string name="settings_help_playlists">Ajoutez une playlist depuis un lien, un identifiant Xtream, un portail Stalker ou un fichier, resynchronisez-la ou supprimez-la.</string>
+    <string name="settings_line_add_type_here">Xtream, M3U ou Stalker avec la télécommande</string>
+    <string name="settings_line_source_type">Xtream, M3U ou portail Stalker</string>
+    <string name="setup_byo_source_description">MPTV est un lecteur — ajoutez votre propre source Xtream, M3U ou Stalker.</string>
+    <string name="setup_disclaimer">MPTV n’est qu’un lecteur multimédia. Il ne comprend aucune chaîne, liste de lecture ni aucun contenu. Vous devez ajouter vos propres sources Xtream, M3U ou Stalker auxquelles vous accédez légalement.</string>
+</resources>
