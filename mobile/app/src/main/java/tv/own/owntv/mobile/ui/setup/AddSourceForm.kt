@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +37,7 @@ import tv.own.owntv.mobile.ui.stage.LocalStagePalette
 import tv.own.owntv.mobile.ui.stage.StageButton
 import tv.own.owntv.mobile.ui.stage.StageButtonStyle
 import tv.own.owntv.mobile.ui.stage.StageIcon
+import tv.own.owntv.mobile.ui.stage.StagePill
 import tv.own.owntv.mobile.ui.stage.StageSectionHead
 import tv.own.owntv.mobile.ui.stage.StageSegmented
 import tv.own.owntv.mobile.ui.stage.StageSettingRow
@@ -78,6 +81,7 @@ data class SourceFormValues(
     val movies: SyncScopeChoice = SyncScopeChoice.Now,
     val series: SyncScopeChoice = SyncScopeChoice.Now,
     val preferHls: Boolean = false,
+    val catchupPreferHls: Boolean = false,
 )
 
 /**
@@ -97,9 +101,9 @@ fun AddSourceForm(
     onStartXtream: (
         name: String, server: String, username: String, password: String, userAgent: String,
         httpReferer: String, autoRefresh: PlaylistRefresh, live: SyncScopeChoice, movies: SyncScopeChoice,
-        series: SyncScopeChoice, preferHls: Boolean,
+        series: SyncScopeChoice, preferHls: Boolean, catchupPreferHls: Boolean,
     ) -> Unit,
-    onStartM3u: (name: String, url: String, userAgent: String, httpReferer: String, autoRefresh: PlaylistRefresh) -> Unit,
+    onStartM3u: (name: String, url: String, userAgent: String, httpReferer: String, autoRefresh: PlaylistRefresh, catchupPreferHls: Boolean) -> Unit,
     onStartStalker: (
         name: String, portalUrl: String, mac: String, serialNumber: String, deviceId: String,
         deviceId2: String, signature: String, userAgent: String, httpReferer: String, autoRefresh: PlaylistRefresh,
@@ -108,6 +112,8 @@ fun AddSourceForm(
     modifier: Modifier = Modifier,
     initial: SourceFormValues? = null,
     onSave: ((SourceFormValues) -> Unit)? = null,
+    // An Xtream edit only: the stored password, shown masked with an eye to reveal it.
+    savedPassword: String = "",
 ) {
     val editing = onSave != null
     var kind by rememberSaveable { mutableStateOf(initial?.kind ?: SourceKind.XTREAM) }
@@ -116,7 +122,8 @@ fun AddSourceForm(
         mutableStateOf(if (initial?.kind == SourceKind.XTREAM) initial.urlOrServer else DEFAULT_XTREAM_SERVER)
     }
     var username by rememberSaveable { mutableStateOf(initial?.username.orEmpty()) }
-    var password by rememberSaveable { mutableStateOf(initial?.password.orEmpty()) }
+    // Never saveable: the saved state outlives the screen, and a password must not.
+    var password by remember { mutableStateOf(savedPassword.ifEmpty { initial?.password.orEmpty() }) }
     var m3uUrl by rememberSaveable {
         mutableStateOf(if (initial?.kind == SourceKind.M3U) initial.urlOrServer else "")
     }
@@ -131,6 +138,7 @@ fun AddSourceForm(
     var userAgent by rememberSaveable { mutableStateOf(initial?.userAgent.orEmpty()) }
     var httpReferer by rememberSaveable { mutableStateOf(initial?.httpReferer.orEmpty()) }
     var preferHls by rememberSaveable { mutableStateOf(initial?.preferHls ?: false) }
+    var catchupPreferHls by rememberSaveable { mutableStateOf(initial?.catchupPreferHls ?: false) }
     var refreshMode by rememberSaveable { mutableStateOf(initial?.autoRefresh?.mode ?: PlaylistAutoRefresh.OFF) }
     var manualDays by rememberSaveable {
         mutableStateOf((initial?.autoRefresh ?: PlaylistRefresh()).manualDays.toString())
@@ -187,13 +195,19 @@ fun AddSourceForm(
         movies = syncMovies,
         series = syncSeries,
         preferHls = preferHls,
+        catchupPreferHls = catchupPreferHls,
     )
 
     // The type as a segmented control, the fields as rows (a tap opens the field), OPTIONAL, Start import.
     val palette = LocalStagePalette.current
     LazyColumn(
-        modifier = modifier.fillMaxSize().imePadding(),
-        contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 100.dp),
+        modifier = modifier.fillMaxSize(),
+        // Room for the keyboard as padding rather than a shorter list: shrinking the list disposes the
+        // rows the keyboard covers, and with a row goes the field sheet it just opened.
+        contentPadding = PaddingValues(
+            start = 6.dp, end = 6.dp, top = 4.dp,
+            bottom = 100.dp + WindowInsets.ime.asPaddingValues().calculateBottomPadding(),
+        ),
     ) {
         if (!editing) {
             item(key = "kind") {
@@ -245,9 +259,18 @@ fun AddSourceForm(
                 }
                 item(key = "user") { StageTextRow(MobileIcons.Person, stringResource(R.string.setup_username), username, { username = it }) }
                 item(key = "pass") {
+                    var shown by remember { mutableStateOf(false) }
                     StageTextRow(
-                        MobileIcons.Lock, stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password),
-                        password, { password = it }, password = true,
+                        MobileIcons.Lock,
+                        stringResource(if (editing && savedPassword.isEmpty()) R.string.setup_password_keep else R.string.setup_password),
+                        password, { password = it }, password = !shown,
+                        trailing = {
+                            if (password.isNotEmpty()) StagePill(
+                                onClick = { shown = !shown },
+                                icon = if (shown) MobileIcons.VisibilityOff else MobileIcons.Visibility,
+                                contentDescription = stringResource(if (shown) R.string.common_hide else R.string.common_show),
+                            )
+                        },
                     )
                 }
                 item(key = "hls") {
@@ -329,6 +352,19 @@ fun AddSourceForm(
                 )
             }
         }
+        // Xtream and M3U: on an M3U playlist it changes only Flussonic catch-up, whose finished
+        // programmes it opens as a seekable HLS playlist.
+        if (kind == SourceKind.XTREAM || kind == SourceKind.M3U) {
+            item(key = "hls-catchup") {
+                StageSettingRow(
+                    icon = MobileIcons.LiveTv,
+                    title = stringResource(R.string.setup_prefer_hls_catchup),
+                    subtitle = stringResource(R.string.setup_prefer_hls_catchup_description),
+                    role = Role.Switch,
+                    onClick = { catchupPreferHls = !catchupPreferHls },
+                ) { StageSwitch(catchupPreferHls) }
+            }
+        }
         if (kind != SourceKind.M3U) {
             item(key = "sync-head") { StageSectionHead(stringResource(R.string.setup_what_to_sync)) }
             item(key = "sync-note") { PageNote(stringResource(R.string.setup_sync_choices)) }
@@ -343,9 +379,9 @@ fun AddSourceForm(
                     when (kind) {
                         SourceKind.XTREAM -> onStartXtream(
                             name, server, username, password, userAgent, httpReferer, autoRefresh,
-                            syncLive, syncMovies, syncSeries, preferHls,
+                            syncLive, syncMovies, syncSeries, preferHls, catchupPreferHls,
                         )
-                        SourceKind.M3U -> onStartM3u(name, m3uUrl, userAgent, httpReferer, autoRefresh)
+                        SourceKind.M3U -> onStartM3u(name, m3uUrl, userAgent, httpReferer, autoRefresh, catchupPreferHls)
                         SourceKind.STALKER -> onStartStalker(
                             name, portalUrl, mac, serialNumber, deviceId, deviceId2, signature,
                             userAgent, httpReferer, autoRefresh, syncLive, syncMovies, syncSeries,

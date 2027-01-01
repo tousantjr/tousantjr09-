@@ -67,7 +67,7 @@ import java.text.NumberFormat
 
 /** The pickers the tool bar opens. Each one is a sheet; each one also has a gesture. */
 enum class PlayerSheet {
-    VOLUME, BRIGHTNESS, SUBTITLES, SUBTITLE_SEARCH, AUDIO, ASPECT, QUALITY, SPEED, INFO, CHANNELS, CATCHUP, SLEEP_TIMER,
+    VOLUME, BRIGHTNESS, SUBTITLES, SUBTITLE_SEARCH, SUBTITLE_FOLDER, AUDIO, ASPECT, QUALITY, SPEED, INFO, CHANNELS, CATCHUP, SLEEP_TIMER,
 }
 
 /**
@@ -107,6 +107,7 @@ fun PlayerControls(
     timelineProgrammes: List<LiveProgramme>,
     /** The provider's own number for the channel, or null when the user has numbers turned off. */
     channelNumber: Int?,
+    modifier: Modifier = Modifier,
     /**
      * Whether live is playing on ExoPlayer right now. Ignored off live.
      *
@@ -162,7 +163,8 @@ fun PlayerControls(
     onOtherChannels: (() -> Unit)? = null,
     /** Live only: the channel's other versions (Sources); null hides the button. */
     onSources: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
+    /** Locks the screen against touches until the unlock pill is held. */
+    onLock: () -> Unit,
 ) {
     // Derived, so the ticking archive state above moves only its readers: the edge is crossed
     // rarely, and the clock's null-ness only on entering/leaving the archive.
@@ -197,6 +199,7 @@ fun PlayerControls(
                         showClock = showClock,
                         watchingWallMs = watchingWallMs,
                         onBack = onBack,
+                        onLock = onLock,
                         matchLine = matchLine,
                     )
                     // Under the identity rather than beside it: the guide line is the longest text on
@@ -279,6 +282,7 @@ private fun TopRow(
     showClock: Boolean,
     watchingWallMs: State<Long?>,
     onBack: () -> Unit,
+    onLock: () -> Unit,
     matchLine: (@Composable () -> Unit)? = null,
 ) {
     val engine by player.engineChip.collectAsStateWithLifecycle()
@@ -338,6 +342,9 @@ private fun TopRow(
                 modifier = Modifier.padding(horizontal = MobileDimens.GapTiny),
             )
         }
+        IconButton(onClick = onLock) {
+            Icon(MobileIcons.Lock, stringResource(R.string.player_lock_screen), tint = Color.White)
+        }
         // Always light: this one sits over the picture, and the picture is never a light surface.
         // It shows itself only when a receiver is actually within reach — the SDK's own behaviour,
         // and the reason the bar does not carry a permanently dead button.
@@ -367,10 +374,10 @@ private fun TransportRow(
     isLive: Boolean,
     onSkipLive: ((forward: Boolean) -> Unit)?,
     behindLive: Boolean,
+    modifier: Modifier = Modifier,
     /** Step within the channel list; null hides the button (live only). */
     onChannelPrevious: (() -> Unit)? = null,
     onChannelNext: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
 ) {
     val playing by player.isPlaying.collectAsStateWithLifecycle()
     val step by player.seekStepMs.collectAsStateWithLifecycle()

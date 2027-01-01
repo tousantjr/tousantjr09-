@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">Otevřít MPTV po zapnutí televize</string>
     <string name="settings_auto_start_wake_description">Otevřít MPTV, když se televize probudí z režimu spánku</string>
     <string name="settings_catchup_player_internal">Přehrávač MPTV</string>
-    <string name="settings_dns_toggle_description">Všechna vyhledávání domén MPTV provádět prostřednictvím vlastního serveru DNS.</string>
+    <string name="settings_dns_toggle_description">Použít vlastní DNS pro MPTV a ExoPlayer. mpv používá systémové DNS.</string>
     <string name="settings_ffmpeg_audio_description">Zapnuto: ExoPlayer umí dekódovat i zvuk, pro který zařízení nemá dekodér, například DTS, TrueHD nebo MP2. Vlastní dekodéry zařízení mají stále přednost. Vypnuto: ExoPlayer používá jen dekodéry zařízení. mpv vždy dekóduje pomocí FFmpeg. Změna restartuje MPTV.</string>
     <string name="settings_ffmpeg_audio_restart_message">Zvukový dekodér se změní po restartu MPTV.</string>
     <string name="settings_help_app_icon">Ikona MPTV na domovské obrazovce televize. Spouštěči může chvíli trvat, než změnu zobrazí.</string>
@@ -71,8 +71,8 @@
     <string name="settings_sources_probe_unknown">MPTV nedokázal zjistit, kolik kanálů tento poskytovatel dovolí.</string>
     <string name="settings_sources_probe_warning">Mnozí poskytovatelé nikdy neuvedou, kolik kanálů můžete sledovat najednou, a tak to MPTV zjistí tím, že jich několik otevře a sleduje, které vydrží. Vše, co právě běží, se zastaví a může to trvat až dvě minuty.</string>
     <string name="settings_surround_forced_description">Prostorový zvuk – posílejte Dolby/DTS do skutečného přijímače 5.1/7.1. Pokud ztichne nebo se zadrhává, MPTV se i tak vrátí ke stereu a dá vám vědět.</string>
-    <string name="setup_byo_source_description">MPTV je přehrávač — přidejte vlastní zdroj Xtream, M3U nebo Stalker.</string>
-    <string name="setup_disclaimer">MPTV je pouze přehrávač médií. Neobsahuje žádné kanály, playlisty ani obsah. Za přidání vlastních legálně dostupných zdrojů Xtream, M3U nebo Stalker odpovídáte vy.</string>
+    <string name="setup_byo_source_description">MPTV je přehrávač — přidejte vlastní zdroj Xtream, M3U, Stalker nebo Jellyfin.</string>
+    <string name="setup_disclaimer">MPTV je pouze přehrávač médií. Neobsahuje žádné kanály, playlisty ani obsah. Za přidání vlastních legálně dostupných zdrojů Xtream, M3U, Stalker nebo Jellyfin odpovídáte vy.</string>
     <string name="setup_line_app_icon">Jak se MPTV zobrazí na domovské obrazovce televize</string>
     <string name="setup_line_app_icon_mobile">Jak se MPTV zobrazí na vaší domovské obrazovce</string>
     <string name="setup_set_up_owntv">Nastavení MPTV</string>

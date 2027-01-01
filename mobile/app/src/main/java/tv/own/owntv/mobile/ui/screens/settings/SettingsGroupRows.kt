@@ -529,6 +529,10 @@ private const val GUIDE_DENSITY_MAX = 130
 private fun contentSections(vm: SettingsViewModel): List<SettingSection> {
     val mode = vm.settings.metadataMode.pref(MetadataMode.PROVIDER)
     val tier by vm.metadataTier.collectAsStateWithLifecycle()
+    val introKey = vm.settings.theIntroDbApiKey.pref("")
+    val onlineLyrics = vm.settings.onlineLyrics.pref(true)
+    val onlineCovers = vm.settings.onlineCovers.pref(true)
+    val audioBackKeepsPlaying = vm.settings.audioBackKeepsPlaying.pref(true)
     val osVm: OpenSubtitlesViewModel = koinViewModel()
     val os by osVm.state.collectAsStateWithLifecycle()
     var hidden = 0
@@ -545,8 +549,15 @@ private fun contentSections(vm: SettingsViewModel): List<SettingSection> {
                     if (hidden > 0) pluralStringResource(R.plurals.settings_customize_hidden_count, hidden, hidden) else null,
                     SettingsLeaf.CUSTOMIZE.route,
                 ),
+            ),
+        ),
+        // Two services feed the library's details: TMDB (posters, plots, cast) and TheIntroDB (skip
+        // times). Each has its own page under one heading.
+        SettingSection(
+            stringResource(R.string.settings_heading_metadata),
+            listOf(
                 pageItem(
-                    "tab_METADATA", MobileIcons.Info, stringResource(R.string.settings_metadata), stringResource(R.string.settings_line_metadata),
+                    "tab_METADATA", MobileIcons.Info, stringResource(R.string.settings_tmdb), stringResource(R.string.settings_line_metadata),
                     if (mode == MetadataMode.PROVIDER) stringResource(R.string.common_off) else stringResource(
                         when (tier) {
                             MetadataConfig.Tier.DEFAULT_WORKER -> R.string.settings_shared
@@ -556,6 +567,27 @@ private fun contentSections(vm: SettingsViewModel): List<SettingSection> {
                     ),
                     SettingsLeaf.METADATA.route,
                 ),
+                pageItem(
+                    "tab_THEINTRODB", MobileIcons.Info, stringResource(R.string.settings_theintrodb),
+                    stringResource(R.string.settings_theintrodb_root_description),
+                    if (introKey.isBlank()) stringResource(R.string.settings_shared) else stringResource(R.string.settings_tier_key),
+                    SettingsLeaf.THEINTRODB.route,
+                ),
+                switchItem("online_lyrics", MobileIcons.MusicNote, stringResource(R.string.audio_online_lyrics), null, onlineLyrics) {
+                    vm.edit { setOnlineLyrics(it) }
+                },
+                switchItem("online_covers", MobileIcons.Info, stringResource(R.string.audio_online_covers), null, onlineCovers) {
+                    vm.edit { setOnlineCovers(it) }
+                },
+                switchItem(
+                    "audio_back_keeps_playing", MobileIcons.MusicNote, stringResource(R.string.audio_back_keeps_playing),
+                    stringResource(R.string.audio_back_keeps_playing_description_mobile), audioBackKeepsPlaying,
+                ) { vm.edit { setAudioBackKeepsPlaying(it) } },
+            ),
+        ),
+        SettingSection(
+            stringResource(R.string.player_subtitles),
+            listOf(
                 pageItem(
                     "tab_OPEN_SUBTITLES", MobileIcons.Subtitles, stringResource(R.string.settings_open_subtitles),
                     stringResource(R.string.settings_line_open_subtitles),
@@ -580,6 +612,7 @@ private fun appSections(vm: SettingsViewModel): List<SettingSection> {
     val mode = vm.startupMode.pref(StartupMode.HOME)
     val channel = vm.startupChannel.pref(null)
     val proxy = s.proxyConfig.pref(tv.own.owntv.core.network.ProxyConfig())
+    val verifyMpv = s.verifyMpvCertificates.pref(false)
     val dns = s.dnsConfig.pref(tv.own.owntv.core.network.DnsConfig())
     val root = s.downloadRoot.pref("")
     val wifiOnly = s.downloadsWifiOnly.pref(false)
@@ -588,7 +621,9 @@ private fun appSections(vm: SettingsViewModel): List<SettingSection> {
     val on = stringResource(R.string.common_on)
     val off = stringResource(R.string.common_off)
     val dnsHost = dns.dohUrl.ifBlank { dns.host }.removePrefix("https://").substringBefore('/')
-    val volume = remember(root) { volumeName(context, root.ifBlank { null }) }
+    val location = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>().locationLabel.pref(null)
+    val volume = location?.ifBlank { stringResource(R.string.files_folder_unavailable) }
+        ?: remember(root) { volumeName(context, root.ifBlank { null }) }
 
     val lockVm: tv.own.owntv.mobile.ui.categorylock.SettingsPinViewModel = org.koin.androidx.compose.koinViewModel()
     val settingsLock by lockVm.lock.collectAsStateWithLifecycle()
@@ -657,6 +692,9 @@ private fun appSections(vm: SettingsViewModel): List<SettingSection> {
                     "tab_DIAGNOSTICS", MobileIcons.Info, stringResource(R.string.diagnostics_title), stringResource(R.string.diagnostics_root_desc),
                     null, SettingsLeaf.DIAGNOSTICS.route,
                 ),
+                switchItem("verify_mpv_certificates", MobileIcons.Translate, stringResource(R.string.settings_verify_mpv_certificates), null, verifyMpv) {
+                    vm.edit { setVerifyMpvCertificates(it) }
+                },
             ),
         ),
         SettingSection(
@@ -693,6 +731,7 @@ internal fun quickSwitch(vm: SettingsViewModel, key: String, icon: androidx.comp
 }
 
 /** A search box over the profile's live channels — a playlist is far too long to scroll blind. */
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 @Composable
 private fun StartupChannelSheet(vm: SettingsViewModel, onPick: (ChannelEntity) -> Unit, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }

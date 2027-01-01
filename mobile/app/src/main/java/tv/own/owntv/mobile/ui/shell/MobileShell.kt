@@ -1,5 +1,6 @@
 package tv.own.owntv.mobile.ui.shell
 
+import tv.own.owntv.mobile.ui.nav.windowHeightDp
 import tv.own.owntv.mobile.ui.screens.MoreLeaf
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
@@ -61,7 +62,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -208,7 +208,7 @@ fun MobileShell(
     // 600dp is Material's compact/medium boundary: below it a rail would eat the content.
     val useRail = windowWidthDp >= 600
     // A phone held sideways (409 dp tall) gets the compact rail and the one-line header.
-    val compactRail = LocalConfiguration.current.screenHeightDp < 600
+    val compactRail = windowHeightDp() < 600
     val destinations =
         (if (useRail) MobileDestination.rail else MobileDestination.bottomBar).visible(sections)
     // A detail route ("live/42/false") keeps its tab selected and its tab's title: on a phone the
@@ -722,15 +722,14 @@ private fun ShellLayout(
     bottom: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (fullscreen) {
-        content()
-        return
-    }
+    // One layout in both modes: the page must stay at the same place in the composition, or going full
+    // screen gives the navigation host a new place and every page's saved state (a chosen tab, an open
+    // folder) is lost on the way back. Full screen only leaves the header and the bottom chrome empty.
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Layout(
         contents = listOf(
             {
-                Box(
+                if (!fullscreen) Box(
                     Modifier
                         .clipToBounds()
                         .layout { measurable, constraints ->
@@ -744,7 +743,7 @@ private fun ShellLayout(
             // Clipped, as the page panel used to clip it: a scrolled list must not draw up into the header.
             { Box(Modifier.clipToBounds()) { content() } },
             {
-                Box(
+                if (!fullscreen) Box(
                     Modifier.layout { measurable, constraints ->
                         val p = measurable.measure(constraints.copy(minHeight = 0))
                         chrome.bottomHeight = p.height.toFloat()
@@ -754,6 +753,10 @@ private fun ShellLayout(
             },
         ),
     ) { (headerM, contentM, bottomM), constraints ->
+        if (fullscreen) {
+            val contentP = contentM.first().measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight))
+            return@Layout layout(constraints.maxWidth, constraints.maxHeight) { contentP.place(0, 0) }
+        }
         val inset = startInset.roundToPx()
         val width = (constraints.maxWidth - inset).coerceAtLeast(0)
         val loose = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = width)

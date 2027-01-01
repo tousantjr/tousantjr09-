@@ -29,11 +29,14 @@ enum class SettingsLeaf(
 
     CUSTOMIZE(SettingsGroup.CONTENT, "customize", R.string.settings_customize_short_mobile),
     METADATA(SettingsGroup.CONTENT, "metadata", R.string.settings_metadata),
+    THEINTRODB(SettingsGroup.CONTENT, "theintrodb", R.string.settings_theintrodb),
     OPEN_SUBTITLES(SettingsGroup.CONTENT, "opensubtitles", R.string.settings_open_subtitles),
 
     LIVE_ENGINE_SOURCES(SettingsGroup.PLAYER, "live-engine-playlists", R.string.settings_live_engine_per_playlist),
     VOD_ENGINE_SOURCES(SettingsGroup.PLAYER, "vod-engine-playlists", R.string.settings_vod_engine_per_playlist),
     EXTERNAL_PLAYER(SettingsGroup.PLAYER, "external", R.string.settings_external_player),
+
+    WATCH_HISTORY(SettingsGroup.WATCHING, "watch-history", R.string.profiles_save_history),
 
     SUBTITLE_APPEARANCE(SettingsGroup.SOUND, "subtitles", R.string.settings_subtitle_appearance),
 

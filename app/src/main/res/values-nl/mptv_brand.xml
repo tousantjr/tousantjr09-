@@ -35,7 +35,7 @@
     <string name="settings_auto_start_boot_description">MPTV openen wanneer de tv wordt aangezet</string>
     <string name="settings_auto_start_wake_description">MPTV openen wanneer de tv uit de slaapstand komt</string>
     <string name="settings_catchup_player_internal">MPTV-speler</string>
-    <string name="settings_dns_toggle_description">Alle domeinnamen die MPTV opzoekt via een aangepaste DNS-server laten omzetten.</string>
+    <string name="settings_dns_toggle_description">Gebruik aangepaste DNS voor MPTV en ExoPlayer. mpv gebruikt de DNS van het systeem.</string>
     <string name="settings_ffmpeg_audio_description">Aan: ExoPlayer kan ook geluid decoderen waarvoor het apparaat geen decoder heeft, zoals DTS, TrueHD of MP2. De eigen decoders van het apparaat gaan nog steeds voor. Uit: ExoPlayer gebruikt alleen de decoders van het apparaat. mpv decodeert altijd met FFmpeg. Wijzigen herstart MPTV.</string>
     <string name="settings_ffmpeg_audio_restart_message">De audiodecoder wisselt nadat MPTV opnieuw is gestart.</string>
     <string name="settings_help_app_icon">Het MPTV-pictogram op het startscherm van je tv. Het kan even duren voordat de launcher de wijziging toont.</string>
@@ -69,8 +69,8 @@
     <string name="settings_sources_probe_unknown">MPTV kon niet achterhalen hoeveel kanalen deze provider toestaat.</string>
     <string name="settings_sources_probe_warning">Veel providers zeggen nooit hoeveel kanalen je tegelijk mag kijken, dus MPTV zoekt het uit door er een paar te openen en te kijken welke blijven werken. Alles wat nu speelt, stopt en dit kan tot twee minuten duren.</string>
     <string name="settings_surround_forced_description">Surround — stuur Dolby/DTS naar een echte 5.1/7.1-receiver. Als het stil wordt of hapert, valt MPTV alsnog terug op stereo en meldt je dat.</string>
-    <string name="setup_byo_source_description">MPTV is een speler — voeg je eigen Xtream-, M3U- of Stalker-bron toe.</string>
-    <string name="setup_disclaimer">MPTV is uitsluitend een mediaspeler. De app bevat geen zenders, afspeellijsten of content. Je bent zelf verantwoordelijk voor het toevoegen van je eigen legaal toegankelijke Xtream-, M3U- of Stalker-bronnen.</string>
+    <string name="setup_byo_source_description">MPTV is een speler — voeg je eigen Xtream-, M3U-, Stalker- of Jellyfin-bron toe.</string>
+    <string name="setup_disclaimer">MPTV is uitsluitend een mediaspeler. De app bevat geen zenders, afspeellijsten of content. Je bent zelf verantwoordelijk voor het toevoegen van je eigen legaal toegankelijke Xtream-, M3U-, Stalker- of Jellyfin-bronnen.</string>
     <string name="setup_line_app_icon">Hoe MPTV op het startscherm van de tv verschijnt</string>
     <string name="setup_line_app_icon_mobile">Hoe MPTV op je startscherm verschijnt</string>
     <string name="setup_set_up_owntv">MPTV configureren</string>

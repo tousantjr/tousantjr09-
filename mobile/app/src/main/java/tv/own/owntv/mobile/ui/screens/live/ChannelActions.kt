@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -356,7 +357,7 @@ internal fun EpgOffsetDialog(
     onDismiss: () -> Unit,
 ) {
     val palette = LocalStagePalette.current
-    var minutes by remember { mutableStateOf(currentMinutes ?: globalMinutes) }
+    var minutes by remember { mutableIntStateOf(currentMinutes ?: globalMinutes) }
     val title = stringResource(R.string.content_epg_time_offset)
     MobileBottomSheet(onDismissRequest = onDismiss, title = title) {
         StageSheetHeader(

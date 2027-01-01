@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -414,7 +415,7 @@ fun SportsLeaguesPage(vm: SportsSettingsViewModel = koinViewModel()) {
     var menu by remember { mutableStateOf<MoveList?>(null) }
     var moving by remember { mutableStateOf<MoveList?>(null) }
     // Bumped once a saved order has reached the settings (the save is async), so the pane re-orders then.
-    var orderVersion by remember { mutableStateOf(0) }
+    var orderVersion by remember { mutableIntStateOf(0) }
     var reorderPending by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(c.leagues) { if (reorderPending) { reorderPending = false; orderVersion++ } }
     val twoPane = isExpandedWidth()
@@ -505,7 +506,7 @@ fun SportsTeamsPage(vm: SportsSettingsViewModel = koinViewModel()) {
         }
         found.forEach { t ->
             item(key = "f-" + t.key) {
-                StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = sportLabel(t.sport), onClick = { vm.toggleTeam(t) }) { StageSwitch(c.teams.any { it.key == t.key }) }
+                StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = t.leagueName ?: sportLabel(t.sport), onClick = { vm.toggleTeam(t) }) { StageSwitch(c.teams.any { it.key == t.key }) }
             }
         }
         if (c.teams.isNotEmpty()) {
@@ -514,9 +515,9 @@ fun SportsTeamsPage(vm: SportsSettingsViewModel = koinViewModel()) {
                 item(key = "m-" + t.key) {
                     val ref = remember(t, c) { vm.teamRefFor(t) }
                     if (ref == null) {
-                        StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = sportLabel(t.sport), onClick = { vm.toggleTeam(t) }) { StageSwitch(true) }
+                        StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = t.leagueName ?: sportLabel(t.sport), onClick = { vm.toggleTeam(t) }) { StageSwitch(true) }
                     } else {
-                        StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = sportLabel(t.sport), onClick = { nav(sportsTeamRoute(ref)) }) {
+                        StageSettingRow(t.name, icon = MobileIcons.Star, subtitle = t.leagueName ?: sportLabel(t.sport), onClick = { nav(sportsTeamRoute(ref)) }) {
                             StageTool(onClick = { vm.toggleTeam(t) }, label = stringResource(R.string.sports_following), icon = MobileIcons.Star, on = true)
                         }
                     }

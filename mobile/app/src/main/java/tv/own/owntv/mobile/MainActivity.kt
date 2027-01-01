@@ -1,5 +1,6 @@
 package tv.own.owntv.mobile
 
+import tv.own.owntv.mobile.ui.nav.windowWidthDp
 import android.Manifest
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
@@ -16,10 +17,12 @@ import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -150,6 +153,10 @@ open class MainActivity : FragmentActivity() {
         lifecycleScope.launch { settings.backgroundPlayback.collect { backgroundPlayback = it } }
         lifecycleScope.launch { settings.audioOnScreenOff.collect { audioOnScreenOff = it } }
         keepScreenOnWhileThereIsAPicture()
+        // Before the first frame, so a phone whose lock points sideways never draws the app sideways.
+        if (!pip.playerOnScreen.value) {
+            requestedOrientation = tv.own.owntv.mobile.ui.player.ScreenOrientation.browse(this)
+        }
         // Category locks: leaving the app or changing profile closes what the PIN opened, and stops
         // what plays from a category that is now sealed. The tuners outlive this activity, so does this.
         relock.guard = tv.own.owntv.mobile.ui.categorylock.sealedPlaybackGuard(tuner, vodTuner, sealedHost)
@@ -165,8 +172,19 @@ open class MainActivity : FragmentActivity() {
             autoRefresh.check(includeStartup = true)
         }
         setContent {
+            // Outside everything else, so it holds during a database migration too.
+            val playerOnScreen by pip.playerOnScreen.collectAsState()
+            tv.own.owntv.mobile.ui.player.BrowseOrientation(playerOnScreen)
             tv.own.owntv.mobile.ui.LocalizedContent(localeStore) {
             MobileTheme {
+                // A database migration still running after a second gets its own screen, so a quick one
+                // does not flash it; the shell starts once it has finished.
+                val migrating by tv.own.owntv.core.database.DatabaseUpgrade.running.collectAsState()
+                val showMigration by produceState(false, migrating) { value = false; if (migrating) { kotlinx.coroutines.delay(1_000); value = true } }
+                if (migrating && showMigration) {
+                    tv.own.owntv.mobile.ui.DatabaseMigrationScreen()
+                    return@MobileTheme
+                }
                 // The wallpaper and its blurred copy sit outside the shell, so the frost every glass
                 // panel samples is one image for the whole app rather than one per panel.
                 GlassBackdropRoot {
@@ -176,9 +194,11 @@ open class MainActivity : FragmentActivity() {
                         // Width, not device type: a phone in landscape and a tablet in split-screen
                         // are the same problem, and the configuration re-reads itself on every
                         // rotation and resize.
-                        MobileShell(windowWidthDp = LocalConfiguration.current.screenWidthDp)
+                        MobileShell(windowWidthDp = windowWidthDp())
                         // The Settings PIN before a long-press change, when the Settings lock asks for it.
                         tv.own.owntv.mobile.ui.categorylock.MenuChangeGateHost()
+                        // "Check TheIntroDB" from any long-press menu.
+                        tv.own.owntv.mobile.ui.components.TheIntroDbCheckHost()
                     }
                 }
             }

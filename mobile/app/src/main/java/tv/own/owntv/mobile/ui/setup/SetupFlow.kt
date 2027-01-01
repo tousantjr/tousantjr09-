@@ -1,5 +1,6 @@
 package tv.own.owntv.mobile.ui.setup
 
+import androidx.compose.ui.platform.LocalResources
 import android.icu.text.ListFormatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -118,7 +119,10 @@ fun SetupFlow(
     var step by rememberSaveable(firstRun) { mutableStateOf(entryStep) }
     // A submission from Remote, read once by the form it pre-fills.
     val remotePayload by vm.remotePayload.collectAsStateWithLifecycle()
-    val remoteInitial = remember(remotePayload) { remotePayload?.toFormValues() }
+    val remoteInitial = remember(remotePayload) {
+        // MPTV has no file or media servers, so a submission for one fills nothing.
+        remotePayload?.takeIf { it.storage == null && it.type != tv.own.owntv.core.model.SourceType.JELLYFIN }?.toFormValues()
+    }
     // Refreshed on every arrival at Add content, because restoring a backup on the way here can
     // create the very profiles whose playlists this step offers to share.
     var existing by remember { mutableStateOf<List<SourceEntity>>(emptyList()) }
@@ -215,7 +219,7 @@ fun SetupFlow(
             Step.QUICK_LOGIN -> QuickLoginScreen(
                 onXtream = { user, pass ->
                     quickStart(defaultIptvName) {
-                        vm.startXtream(defaultIptvName, DEFAULT_XTREAM_SERVER, user, pass, "", "", PlaylistRefresh.OFF, SyncScopeChoice.Now, SyncScopeChoice.Now, SyncScopeChoice.Now, false)
+                        vm.startXtream(defaultIptvName, DEFAULT_XTREAM_SERVER, user, pass, "", "", PlaylistRefresh.OFF, SyncScopeChoice.Now, SyncScopeChoice.Now, SyncScopeChoice.Now, false, false)
                     }
                 },
             )
@@ -265,14 +269,14 @@ fun SetupFlow(
                 AddSourceForm(
                     // Remote's submission fills the form; the user still presses Start import.
                     initial = remoteInitial,
-                    onStartXtream = { name, server, user, pass, ua, referer, refresh, live, movies, series, hls ->
+                    onStartXtream = { name, server, user, pass, ua, referer, refresh, live, movies, series, hls, catchupHls ->
                         importName = name.ifBlank { defaultIptvName }
-                        vm.startXtream(importName!!, server, user, pass, ua, referer, refresh, live, movies, series, hls)
+                        vm.startXtream(importName!!, server, user, pass, ua, referer, refresh, live, movies, series, hls, catchupHls)
                         step = Step.IMPORTING
                     },
-                    onStartM3u = { name, url, ua, referer, refresh ->
+                    onStartM3u = { name, url, ua, referer, refresh, catchupHls ->
                         importName = name.ifBlank { defaultPlaylistName }
-                        vm.startM3u(importName!!, url, ua, referer, refresh)
+                        vm.startM3u(importName!!, url, ua, referer, refresh, catchupHls)
                         step = Step.IMPORTING
                     },
                     onStartStalker = { name, portal, mac, serial, dev1, dev2, sig, ua, referer, refresh, live, movies, series, login, password ->
@@ -338,7 +342,7 @@ private fun ImportProgress(
     onRetry: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     when (state) {
         is SourceImporter.ImportState.Success -> WizardFrame(
             step = WizardStep.READY,
@@ -352,12 +356,14 @@ private fun ImportProgress(
             onNext = onContinue,
             onBack = null,
         ) {
-            StageSettingRow(
-                title = stringResource(R.string.setup_add_guide),
-                icon = MobileIcons.Guide,
-                subtitle = stringResource(R.string.setup_add_guide_line),
-                onClick = onAddGuide,
-            ) { StageRowValue("", StageChevron.FORWARD) }
+            if (state.offerGuide) {
+                StageSettingRow(
+                    title = stringResource(R.string.setup_add_guide),
+                    icon = MobileIcons.Guide,
+                    subtitle = stringResource(R.string.setup_add_guide_line),
+                    onClick = onAddGuide,
+                ) { StageRowValue("", StageChevron.FORWARD) }
+            }
         }
         is SourceImporter.ImportState.Failed -> WizardFrame(
             step = WizardStep.PLAYLIST,
@@ -387,7 +393,7 @@ private fun ImportProgress(
 /** One row per part being fetched: its count so far, and Done once it has finished; or what is happening first. */
 @Composable
 private fun ImportRows(progress: ImportStage?) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val counts = progress?.progressCounts()
     if (counts == null || !counts.hasItems) {
         val display = progress?.importProgressDisplay()
@@ -494,7 +500,7 @@ private fun RestoreBackup(
     onPickAgain: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     when (state) {
         is SourceImporter.ImportState.NeedPassword -> {
             var password by remember(state.file, state.retry) { mutableStateOf("") }

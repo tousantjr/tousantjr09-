@@ -47,6 +47,7 @@ import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SourceOverrides
+import tv.own.owntv.core.stalker.ReconnectUrlProvider
 import tv.own.owntv.core.stalker.StreamUrlResolver
 import tv.own.owntv.mobile.cast.CastController
 import tv.own.owntv.mobile.cast.CastHandoff
@@ -286,6 +287,28 @@ class LiveTuner(
     private val _nowNext = MutableStateFlow<EpgNowNext?>(null)
     val nowNext: StateFlow<EpgNowNext?> = _nowNext
 
+    /** The channel [nowNext] was read for, as stored (not renamed), so the minute re-read asks the same. */
+    private var nowNextChannel: ChannelEntity? = null
+
+    private suspend fun loadNowNext(channel: ChannelEntity) {
+        nowNextChannel = channel
+        _nowNext.value = epgReader.nowNext(channel, custom.value, settings.epgOffsetMinutes.first())
+    }
+
+    init {
+        // The LIVE NOW / NEXT card follows the clock: re-read on each minute boundary, since programmes
+        // change on the minute. The reader answers from its cache until the programme on air has ended.
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L)
+                val ch = nowNextChannel?.takeIf { it.id == _channel.value?.id } ?: continue
+                val fresh = runCatching { epgReader.nowNext(ch, custom.value, settings.epgOffsetMinutes.first()) }.getOrNull()
+                // A tune during the read owns the card now.
+                if (nowNextChannel === ch && _channel.value?.id == ch.id) _nowNext.value = fresh
+            }
+        }
+    }
+
     private val _replaying = MutableStateFlow(false)
 
     /**
@@ -494,7 +517,7 @@ class LiveTuner(
             _previewing.value = true
             _channel.value = custom.value.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel
             live.preview(channel, muted = muted ?: !settings.livePreviewAudio.first())
-            _nowNext.value = epgReader.nowNext(channel, custom.value, settings.epgOffsetMinutes.first())
+            loadNowNext(channel)
             loadSiblings(channel)
         }
     }
@@ -593,6 +616,9 @@ class LiveTuner(
             this,
             CastRequest(
                 url = url,
+                freshLink = if (streamUrlResolver.needsResolve(source)) {
+                    ReconnectUrlProvider { streamUrlResolver.resolve(source!!, channel.streamUrl) }
+                } else null,
                 title = named.name,
                 logoUrl = named.displayLogoUrl,
                 isLive = true,
@@ -611,7 +637,7 @@ class LiveTuner(
             live.noteWatched(named) // "previous channel" follows a cast zap too
         }
         recordHistory(pid, channel.id)
-        _nowNext.value = epgReader.nowNext(channel, custom.value, settings.epgOffsetMinutes.first())
+        loadNowNext(channel)
         _timelineProgrammes.value = catchupProgrammes()
             .map { LiveProgramme(it.startMs, it.stopMs, it.title) }
     }
@@ -906,10 +932,12 @@ class LiveTuner(
             // isArchive: providers cut archive segments mid-GOP, and the engine needs to tolerate it.
             _replaying.value = true
             lastCatchup = programme
+            val reconnect = archiveUrls.reconnectFor(channel, programme)
             val handedOver = cast.offer(
                 this@LiveTuner,
                 CastRequest(
                     url = url,
+                    freshLink = reconnect,
                     title = channel.name,
                     subtitle = programme.title,
                     logoUrl = channel.displayLogoUrl,
@@ -934,7 +962,8 @@ class LiveTuner(
                     // Keyed on the channel's archive, not the time-specific URL; a Stalker archive
                     // gets a fresh create_link on Retry.
                     contentKey = catchupPinKey(channel),
-                    reconnectProvider = archiveUrls.reconnectFor(channel, programme),
+                    reconnectProvider = reconnect,
+                    programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
                 )
                 publishToSystem()
             }
@@ -1102,6 +1131,15 @@ class LiveTuner(
         return archive.startMs
     }
 
+    /**
+     * Multiview takes the screen: the live tune still opening and the ladder stand down, or either
+     * would start an engine behind the grid once the caller has stopped both.
+     */
+    fun releaseForMultiview() {
+        live.cancelTune()
+        live.releaseForArchive()
+    }
+
     /** Stop playing altogether — the mini player's swipe-down, and nothing else. */
     fun stop() {
         timeshift.clear()
@@ -1126,9 +1164,10 @@ class LiveTuner(
      * The television is taking the channel. Live has no position worth carrying — the receiver joins
      * at the edge, which is where the phone was too — so the number is only there for the interface.
      */
-    override fun releaseToCast(): Long {
+    override val castPositionMs: Long get() = currentEngine.position.value
+
+    override suspend fun releaseToCast() {
         timeshift.clear()
-        val position = currentEngine.position.value
         session.attach(null)
         // BOTH engines. Tapping Cast while a live channel played stopped mpv only, so ExoPlayer went
         // on playing the same channel on the handset beside the television — two pictures, two
@@ -1136,8 +1175,7 @@ class LiveTuner(
         //
         // The ladder goes with them: the channel is the television's now, and a give-up alarm or an
         // mpv watcher left armed would act on a stream that is playing perfectly well in another room.
-        live.stop()
-        return position
+        live.stopForHandoff()
     }
 
     /**
@@ -1154,6 +1192,8 @@ class LiveTuner(
     }
 
     private suspend fun recordHistory(profileId: Long, channelId: Long) {
+        // Settings › Profiles › the profile › Save watch history. Off: the channel stays out of History.
+        if (!settings.savesHistory(profileId, MediaType.LIVE)) return
         runCatching {
             withContext(Dispatchers.IO) {
                 historyDao.record(
