@@ -275,7 +275,8 @@ class ShellViewModel(
     /** Which browse sections currently show as icons in the rail (v4.3.0 — Nav menu customization).
      *  The rule itself lives in core's [NavVisibility], shared with the mobile app's bottom bar. */
     val visibleSections: StateFlow<Set<MainSection>> = navVisibility.visibleSections()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
+        .map { it - MainSection.FILES } // MPTV has no Files section; core lists it in both menu modes.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse - MainSection.FILES)
 
     init {
         // v4.3.0 — if the section the user is viewing becomes hidden (in either mode), jump to the first

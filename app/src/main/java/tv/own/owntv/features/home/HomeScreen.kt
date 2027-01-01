@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -91,6 +92,13 @@ import tv.own.owntv.core.model.HomeTrendingStyle
 import tv.own.owntv.core.trending.ProviderVariantParser
 import tv.own.owntv.features.shell.components.MediaDetailsScreen
 import tv.own.owntv.features.shell.components.MediaDetailsUi
+import tv.own.owntv.features.shell.components.VodOptionsMenu
+import tv.own.owntv.features.shell.components.VodGroupLibrary
+import tv.own.owntv.features.shell.components.VodGroupDetails
+import tv.own.owntv.core.model.ContentMenu
+import tv.own.owntv.ui.components.MenuAction
+import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.ui.components.BrandLockup
 import tv.own.owntv.ui.components.InAppToast
@@ -141,6 +149,9 @@ private const val TRAILER_DWELL_MS = 1_000L
 @Composable
 fun HomeScreen(
     vm: HomeViewModel,
+    /** The shell's own Movies and Series view models: the trending menu downloads through them. */
+    movieVm: MovieViewModel,
+    seriesVm: SeriesViewModel,
     onPlayMovie: (movieId: Long, positionMs: Long) -> Unit,
     onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -> Unit,
     onPlayChannel: (channelId: Long, zapChannels: List<ChannelEntity>) -> Unit,
@@ -149,6 +160,7 @@ fun HomeScreen(
     onOpenSeries: (SeriesEntity) -> Unit,
     onOpenTrendingSearch: (String) -> Unit,
     onChildFocused: () -> Unit,
+    modifier: Modifier = Modifier,
     restoreFocus: Boolean = false,
     restoreTrendingSearchFocus: Boolean = false,
     onRestored: () -> Unit = {},
@@ -163,7 +175,6 @@ fun HomeScreen(
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
     /** Sports Hub: ▶ on a Live sports card opens its match page. */
     onOpenMatch: (tv.own.owntv.core.sports.model.Match) -> Unit = {},
-    modifier: Modifier = Modifier,
     sportsVm: tv.own.owntv.features.sports.SportsViewModel = org.koin.androidx.compose.koinViewModel(),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -215,6 +226,10 @@ fun HomeScreen(
     var trailerPreviewEnded by remember { mutableStateOf<String?>(null) }
     val trailersOnHome by vm.trailersOnHome.collectAsStateWithLifecycle()
     var detailsItem by remember { mutableStateOf<TrendingHomeItem?>(null) }
+    // A trending poster's long-press menu (OK held, or the Menu key).
+    var contextTrendingItem by remember { mutableStateOf<TrendingHomeItem?>(null) }
+    val movieDownloads by movieVm.downloadStates.collectAsStateWithLifecycle()
+    val alreadyDownloadedMessage = stringResource(R.string.content_already_downloaded)
     var detailsMetadata by remember { mutableStateOf<MetadataCacheEntity?>(null) }
     var detailsTmdbWins by remember { mutableStateOf(false) }
     // Focus is on the hero (its buttons or pager): the list must not scroll, and the hero stays unfolded.
@@ -223,8 +238,8 @@ fun HomeScreen(
     var inRows by remember { mutableStateOf(false) }
     val rowFirstFocusRequesters = remember { HomeRow.entries.associateWith { FocusRequester() } }
     // A Keep watching card plays its preview only after 3 s of continuous focus (the dwell below).
-    var previewIndex by remember { mutableStateOf(-1) }
-    var focusedHeroIndex by remember { mutableStateOf(-1) }
+    var previewIndex by remember { mutableIntStateOf(-1) }
+    var focusedHeroIndex by remember { mutableIntStateOf(-1) }
     val orderedRows = state.config.visibleOrder
     val heroVisible = HomeRow.HERO in orderedRows
     val hasNonHeroContent = orderedRows.any { it != HomeRow.HERO && rowHasData(it, state, sportsCount, curatedRails.size) }
@@ -518,6 +533,7 @@ fun HomeScreen(
                                         vm.refresh()
                                     }
                                 },
+                                onLongClick = { item -> contextTrendingItem = item },
                                 onFocus = onNonHeroFocused,
                                 firstItemFocusRequester = firstItemFocusRequester ?: trendingPrimaryFocus,
                                 track = track,
@@ -740,7 +756,9 @@ fun HomeScreen(
         // an empty top of Home with no explanation reads as broken. Only at the top of the list, so the
         // rows never scroll under it, and gone once Trending shows or the library is whole. Trending is
         // promised only while its row is switched on.
-        val atTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        val atTop by remember(listState) {
+            derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }
+        }
         if (libraryLoadingTitles > 0 && state.trendingItems.size < TrendingDao.MIN_ELIGIBLE_ITEMS && atTop) {
             LibraryLoadingBanner(
                 libraryLoadingTitles,
@@ -792,6 +810,69 @@ fun HomeScreen(
                 runCatching { trendingDetailsFocus.requestFocus() }
             }
         })
+    }
+    contextTrendingItem?.let { ci ->
+        val isMovie = ci is TrendingHomeItem.Movie
+        val title = ci.snapshot.localizedTitle
+        val posterUrl = when (ci) {
+            is TrendingHomeItem.Movie -> ci.movie.posterUrl
+            is TrendingHomeItem.Series -> ci.series.posterUrl
+        }
+        val isFavorite = when (ci) {
+            is TrendingHomeItem.Movie -> ci.movie.id in favoriteMovies
+            is TrendingHomeItem.Series -> ci.series.id in favoriteSeries
+        }
+        // The same steps as the hero's own buttons, and the same Download as the Movies and Series menus.
+        val actions = buildList {
+            add(MenuAction("favourite", stringResource(if (isFavorite) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
+                vm.toggleTrendingFavorite(ci)
+                contextTrendingItem = null
+            })
+            add(MenuAction("download", stringResource(if (isMovie) R.string.content_download else R.string.content_download_all_episodes), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
+                contextTrendingItem = null
+                when (ci) {
+                    is TrendingHomeItem.Movie ->
+                        if (movieDownloads[ci.movie.id] != null) trendingToast.show(alreadyDownloadedMessage) else movieVm.download(ci.movie)
+                    is TrendingHomeItem.Series -> seriesVm.askBulkDownload(ci.series, null)
+                }
+            })
+            add(MenuAction("tmdb_details", stringResource(if (isMovie) R.string.content_movie_details else R.string.content_series_details), OwnTVIcon.INFO, group = VodGroupDetails) {
+                contextTrendingItem = null
+                vm.stopPreview()
+                homeScope.launch {
+                    val current = vm.revalidateTrendingItem(ci) ?: return@launch trendingToast.show(trendingUnavailableMessage)
+                    val resolved = vm.resolveTrendingDetails(current)
+                    detailsMetadata = resolved.cache
+                    detailsTmdbWins = resolved.tmdbWins
+                    detailsItem = current
+                }
+            })
+        }
+        VodOptionsMenu(
+            title = title,
+            subtitle = null,
+            posterUrl = posterUrl,
+            x = 1300f,
+            menu = if (isMovie) ContentMenu.MOVIE else ContentMenu.SERIES,
+            actions = actions,
+            disabled = emptySet(),
+            onDismiss = { contextTrendingItem = null },
+            firstFocusKey = "favourite",
+        )
+    }
+    // "Download all episodes" from the trending menu asks first, as it does on the Series page.
+    seriesVm.bulkDownloadAsk.collectAsStateWithLifecycle().value?.let { ask ->
+        tv.own.owntv.features.settings.ConfirmDialog(
+            title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
+            message = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
+                .locationLabel.collectAsStateWithLifecycle(initialValue = null).value?.let { label ->
+                    stringResource(R.string.download_to_title) + stringResource(R.string.content_epg_bits_separator) +
+                        label.ifBlank { stringResource(R.string.files_folder_unavailable) }
+                } ?: stringResource(R.string.content_download_episodes_confirm_message),
+            onConfirm = { seriesVm.answerBulkDownload(true) },
+            onDismiss = { seriesVm.answerBulkDownload(false) },
+            confirmLabel = R.string.content_download,
+        )
     }
     InAppToast(trendingToast)
 }
@@ -1203,12 +1284,25 @@ private fun KeepWatchingRow(
 ) {
     val w = if (big) 384 else 336
     val h = if (big) 216 else 189
+    // A keyed row keeps its scroll on the first card it showed. When what was just watched moves to the
+    // front, that left the new first card off-screen to the left and focus on the second: the channel the
+    // user came back from looked gone from the row. A new first card brings the row back to its start.
+    // Focus goes with it: coming back from the player, Home focuses the first card before the row has
+    // reordered, so focus stayed on that card wherever the reorder moved it, not on what was just watched.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val firstKey = items.firstOrNull()?.heroKey()
+    var rowHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(firstKey) {
+        if (listState.firstVisibleItemIndex != 0) listState.scrollToItem(0)
+        if (rowHasFocus) runCatching { firstFocusRequester.requestFocus() }
+    }
     Column(modifier) {
         HomeRowHeader(title, small = if (big) null else items.size.toString(), start = start, big = big)
         LazyRow(
+            state = listState,
             horizontalArrangement = Arrangement.spacedBy((if (big) 24 else 20).mpx),
             contentPadding = PaddingValues(start = start, end = 64.mpx),
-            modifier = Modifier.focusRestorer().focusGroup(),
+            modifier = Modifier.onFocusChanged { rowHasFocus = it.hasFocus }.focusRestorer().focusGroup(),
         ) {
             itemsIndexed(items, key = { _, item -> item.heroKey() }) { index, item ->
                 val meta = metadata[item.heroKey()]
@@ -1461,6 +1555,7 @@ private fun TrendingPosterRow(
     items: List<TrendingHomeItem>,
     start: Dp,
     onItemClick: (TrendingHomeItem) -> Unit,
+    onLongClick: (TrendingHomeItem) -> Unit,
     onFocus: () -> Unit,
     firstItemFocusRequester: FocusRequester?,
     track: (FocusRequester) -> Unit,
@@ -1483,12 +1578,17 @@ private fun TrendingPosterRow(
                         is TrendingHomeItem.Series -> item.series.name
                     },
                     onClick = { onItemClick(item) },
+                    onLongClick = { onLongClick(item) },
                     width = 196.mpx,
                     height = 294.mpx,
                     rating = item.snapshot.rating?.let(::ratingText),
                     modifier = Modifier
                         .then(if (index == 0 && firstItemFocusRequester != null) Modifier.focusRequester(firstItemFocusRequester) else Modifier)
                         .tracked(track = track)
+                        // Held OK is StagePoster's own long click; the Menu key opens the same menu.
+                        .onPreviewKeyEvent { e ->
+                            (e.key == Key.Menu && e.type == KeyEventType.KeyDown).also { if (it) onLongClick(item) }
+                        }
                         .onFocusChanged {
                             if (it.hasFocus) {
                                 onItemFocused(index)
